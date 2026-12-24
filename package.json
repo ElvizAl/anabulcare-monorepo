@@ -9,6 +9,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "ingest": "pnpm --filter @anvia/agents ingest",
     "db:generate": "pnpm --filter @anvia/db db:generate",
     "db:migrate": "pnpm --filter @anvia/db db:migrate",
     "db:deploy": "pnpm --filter @anvia/db db:deploy",

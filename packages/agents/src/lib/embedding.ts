@@ -1,11 +1,17 @@
-import { env } from "@anvia/env/rag";
-import { OpenAIClient } from "@anvia/openai";
-import { ragConfig } from "../RAG/config";
+import { createOpenAICompatible } from '@anvia/openai'
 
-export const embeddingModel = new OpenAIClient({
-  apiKey: env.SUMOPOD_API_KEY,
+import { ragConfig } from "../RAG/config";
+import { env } from '@anvia/env/rag';
+
+const sumopod = createOpenAICompatible({
+  name: "sumopod",
   baseUrl: env.SUMOPOD_BASE_URL,
-}).embeddingModel({
-  modelId: ragConfig.embedding.model,
-  dimensions: ragConfig.embedding.dimensions,
+  apiKey: env.SUMOPOD_API_KEY
 });
+
+export const embeddingModel = sumopod.embedding(
+  ragConfig.embedding.model,
+  {
+    dimensions: ragConfig.embedding.dimensions,
+  },
+);
