@@ -563,3 +563,27 @@
     font-size: 10px;
   }
 }
+
+.hero-cat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  background: radial-gradient(ellipse 27% 5% at 57% 94%, #23483042, transparent);
+}
+.hero-photo.has-tabby .hero-cat {
+  opacity: 1;
+}
+.hero-photo.has-tabby img {
+  opacity: 0;
+}
+.hero-photo.has-tabby .hero-lines {
+  top: 12%;
+  left: 25%;
+}
+.hero-photo.has-tabby .hero-heart {
+  top: 19%;
+  right: 13%;
+  color: #d48744;
+}

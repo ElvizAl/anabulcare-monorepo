@@ -1,3 +1,4 @@
+import { HeroCat } from "./hero-cat";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, CirclePlay, PawPrint } from "lucide-react";
 
@@ -12,6 +13,7 @@ export function HeroSection({ signedIn }: { signedIn: boolean }) {
           alt="Kucing oranye berbulu putih menatap ke atas"
           fetchPriority="high"
         />
+        <HeroCat />
         <svg
           className="hero-lines"
           aria-hidden="true"
