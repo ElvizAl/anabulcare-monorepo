@@ -1,3 +1,4 @@
+import { parseChatMessage } from "./chat.schema";
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 
@@ -22,7 +23,6 @@ import { getMessageHistory } from "./chat.history";
 import { stopRun } from "./chat.registry";
 
 import {
-  sendMessageSchema,
   stopRunParamSchema,
   historyQuerySchema,
 } from "@anvia/shared";
@@ -145,14 +145,15 @@ chatRoute.post(
   "/:id/messages",
 
   zValidator("param", conversationParamSchema),
-  zValidator("json", sendMessageSchema),
 
   async (c) => {
     const user = c.get("user");
 
     const { id } = c.req.valid("param");
 
-    const { message } = c.req.valid("json");
+    const body = await c.req.json().catch(() => null);
+
+    const { message } = parseChatMessage(body);
 
     return streamChat(
       c,

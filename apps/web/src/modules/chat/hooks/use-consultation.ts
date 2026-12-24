@@ -1,135 +1,191 @@
-import { useEffect, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { chatKeys, useConversations, useConversation, useMessageHistory } from "./chat.query";
+import { useChatMutations } from "./chat.mutation";
+import { useDebounce } from "./use-debounce";
+import type { ChatAction } from "../types/chat.types";
+import { useRef, useState, useEffect } from "react";
+import { useChat } from "@anvia/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { chatApi } from "../api/chat.api";
-import type { ChatInteractionResponse } from "../types/chat.types";
+import { createChatTransport } from "../api/chat.transport";
+import type { ChatHistoryMessage, ChatMessage, Citation } from "../types/chat.types";
 
-type History = Awaited<ReturnType<typeof chatApi.history>>;
-const emptyHistory: History = { messages: [], pending: null, screening: null };
-
-export function useConsultation(userId: string | undefined) {
-  const [changing, setChanging] = useState(false);
+export function useConsultation(userId: string) {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [changing, setChanging] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [activity, setActivity] = useState("");
   const running = useRef<AbortController | null>(null);
+  const [session] = useState(() => {
+    let id = "";
+    return {
+      transport: createChatTransport(() => id),
+      select(value: string) {
+        id = value;
+      },
+      getId() {
+        return id;
+      },
+    };
+  });
+  const runId = useRef<string | null>(null);
   const client = useQueryClient();
-  const listKey = ["chat", userId, "list"] as const;
-  const historyKey = (id: string | null) => ["chat", userId, "history", id] as const;
-
-  const conversations = useQuery({
-    queryKey: listKey,
-    enabled: Boolean(userId),
-    queryFn: ({ signal }) => chatApi.list(signal),
+  const [search, setSearch] = useState("");
+  const [archived, setArchived] = useState(false);
+  const q = useDebounce(search.trim());
+  const keys = chatKeys(userId);
+  const mutations = useChatMutations(userId);
+  const conversations = useConversations(userId, { archived, q: q || undefined });
+  const detail = useConversation(userId, activeId ?? "");
+  const history = useMessageHistory(userId, activeId ?? "");
+  const chat = useChat({
+    transport: session.transport,
+    maxRetainedEvents: 100,
+    onEvent(event) {
+      if (event.type === "run_start") runId.current = event.runId;
+      if (event.type === "data" && event.name === "activity" && typeof event.data === "string")
+        setActivity(event.data);
+      if (event.type === "run_end") {
+        runId.current = null;
+        if (event.status === "blocked") toast.error("Jawaban tidak lolos pemeriksaan.");
+      }
+    },
+    onError() {
+      if (!running.current?.signal.aborted) toast.error("Pesan gagal diproses. Silakan coba lagi.");
+    },
   });
-  const history = useQuery({
-    queryKey: historyKey(activeId),
-    enabled: Boolean(userId && activeId),
-    queryFn: ({ signal }) => chatApi.history(activeId!, signal),
-    staleTime: 30_000,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-
-  useEffect(() => () => running.current?.abort(), []);
-  const expiresAt = history.data?.pending?.expiresAt;
-  const { refetch: refetchHistory } = history;
-  useEffect(() => {
-    if (!activeId || !expiresAt || busy) return;
-    const delay = Math.max(0, Date.parse(expiresAt) - Date.now());
-    if (!Number.isFinite(delay)) return;
-    const timer = setTimeout(() => {
-      void refetchHistory();
-    }, delay + 100);
-    return () => clearTimeout(timer);
-  }, [activeId, expiresAt, busy, refetchHistory]);
-
+  const messages: ChatMessage[] = (
+    history.data?.pages.reduceRight<ChatHistoryMessage[]>((items, page) => {
+      items.push(...page.data);
+      return items;
+    }, []) ?? []
+  ).map((m) => ({
+    id: m.id,
+    role: m.role,
+    text: m.content,
+    citations: m.citations,
+    parts: [],
+  }));
+  for (const m of chat.messages) {
+    if (m.role !== "assistant" && m.role !== "user") continue;
+    const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
+    messages.push({
+      id: m.id,
+      role: m.role,
+      text,
+      parts: [],
+      citations: m.metadata?.citations as Citation[] | undefined,
+    });
+  }
+  useEffect(
+    () => () => {
+      running.current?.abort();
+    },
+    [],
+  );
   function select(id: string | null) {
-    if (running.current) return;
+    if (running.current || changing || id === activeId) return;
+    chat.setMessages([]);
+    if (id) client.removeQueries({ queryKey: keys.history(id) });
     setActiveId(id);
   }
-
-  async function run(
-    input:
-      | { message: string; catId?: string }
-      | { interactionId: string; response: ChatInteractionResponse },
-  ) {
-    if (!userId || changing || running.current) return false;
+  function stop() {
+    running.current?.abort();
+    chat.stop();
+    if (runId.current)
+      void chatApi
+        .stop(session.getId(), runId.current)
+        .catch(() => toast.error("Gagal menghentikan proses di server."));
+  }
+  async function run(input: { message: string; catId?: string }) {
+    if (changing || running.current) return false;
     const controller = new AbortController();
     running.current = controller;
     setBusy(true);
-    let id = activeId;
     try {
-      if (!id && "message" in input) {
-        const created = await chatApi.create(
-          { catId: input.catId, title: input.message.slice(0, 100) },
-          controller.signal,
-        );
+      let id = activeId;
+      if (!id) {
+        const created = await mutations.create.mutateAsync({
+          input: { catId: input.catId, mode: "GENERAL" },
+          signal: controller.signal,
+        });
+        controller.signal.throwIfAborted();
         id = created.id;
-        client.setQueryData(listKey, [created, ...(conversations.data ?? [])]);
-        client.setQueryData(historyKey(id), emptyHistory);
+        setArchived(false);
+        setSearch("");
+        client.setQueryData(keys.history(id), {
+          pages: [{ data: [], nextCursor: null }],
+          pageParams: [undefined],
+        });
         setActiveId(id);
       }
-      if (!id) return false;
-      const key = historyKey(id);
-      await client.cancelQueries({ queryKey: key });
-      controller.signal.throwIfAborted();
-      const result = await chatApi.submit(id, input, controller.signal);
-      controller.signal.throwIfAborted();
-      client.setQueryData<History>(key, (previous) => {
-        const prev = previous ?? emptyHistory;
-        const messages = [...prev.messages];
-        if ("message" in input)
-          messages.push({ id: crypto.randomUUID(), role: "user", text: input.message, parts: [] });
-        if (result.type === "interaction") {
-          return {
-            ...prev,
-            messages,
-            pending: {
-              id: result.interactionId,
-              type: "tool-question",
-              questions: result.questions,
-              expiresAt: result.expiresAt,
-            },
-          };
-        }
-        const data = result.type === "result" ? result.data : undefined;
-        messages.push({
-          id: crypto.randomUUID(),
-          role: "assistant",
-          text: result.type === "error" ? result.message : result.data.message,
-          parts: [],
-          result: data,
-        });
-        return {
-          messages,
-          pending: null,
-          screening:
-            data && data.type !== "TEXT" && data.persisted !== false ? data : prev.screening,
-        };
-      });
+      session.select(id);
+      await chat.sendMessage({ text: input.message });
       return true;
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        toast.error("Chat gagal dimuat atau dikirim. Silakan coba lagi.");
-      }
+    } catch {
+      if (!controller.signal.aborted) toast.error("Pesan gagal dikirim.");
       return false;
     } finally {
       running.current = null;
+      runId.current = null;
       setBusy(false);
-      void client.invalidateQueries({ queryKey: listKey });
+      setActivity("");
+      void client.invalidateQueries({ queryKey: keys.lists });
+      if (session.getId())
+        void client.invalidateQueries({ queryKey: keys.detail(session.getId()) });
     }
   }
-
-  async function change(id: string, title?: string) {
+  async function change(action: ChatAction) {
     if (running.current || changing) return false;
     setChanging(true);
     try {
-      await chatApi.change(id, title);
-      if (title === undefined) {
-        if (id === activeId) setActiveId(null);
-        client.removeQueries({ queryKey: historyKey(id) });
+      switch (action.type) {
+        case "rename":
+          await mutations.rename.mutateAsync({ id: action.id, title: action.title });
+          break;
+        case "pin":
+          await mutations.pin.mutateAsync({ id: action.id, pinned: action.pinned });
+          break;
+        case "archive":
+          await mutations.archive.mutateAsync({ id: action.id, archived: action.archived });
+          break;
+        case "remove":
+        case "removeAll": {
+          const all = action.type === "removeAll";
+          if (all) await mutations.removeAll.mutateAsync();
+          else await mutations.remove.mutateAsync(action.id);
+          if (all || action.id === activeId) {
+            chat.setMessages([]);
+            setActiveId(null);
+          }
+          if (all) {
+            await client.cancelQueries({ queryKey: keys.all });
+            client.removeQueries({
+              queryKey: keys.all,
+              predicate: (query) => query.queryKey[2] !== "list" || !query.isActive(),
+            });
+            client.setQueriesData(
+              { queryKey: keys.lists },
+              {
+                pages: [
+                  {
+                    data: [],
+                    pagination: { page: 1, hasNextPage: false, total: 0, totalPages: 0, limit: 20 },
+                  },
+                ],
+                pageParams: [1],
+              },
+            );
+            setSearch("");
+            setArchived(false);
+          } else {
+            client.removeQueries({ queryKey: keys.history(action.id) });
+            client.removeQueries({ queryKey: keys.detail(action.id) });
+          }
+          await client.invalidateQueries({ queryKey: keys.lists });
+          break;
+        }
       }
-      await client.invalidateQueries({ queryKey: listKey });
       return true;
     } catch {
       toast.error("Perubahan chat gagal disimpan.");
@@ -140,13 +196,20 @@ export function useConsultation(userId: string | undefined) {
   }
   return {
     activeId,
+    detail,
+    search,
+    setSearch,
+    archived,
+    setArchived,
     conversations,
     history,
+    messages,
+    activity,
     busy,
     select,
     run,
     change,
     changing,
-    stop: busy ? () => running.current?.abort() : undefined,
+    stop: busy ? stop : undefined,
   };
 }

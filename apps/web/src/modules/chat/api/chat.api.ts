@@ -1,68 +1,56 @@
-import { onDemoReset } from "@/shared/lib/demo-account";
-import { catsApi } from "@/modules/cats";
-import type { ChatConversation, ChatInteractionRequest, ChatMessage } from "../types/chat.types";
-import type { PublicResultData, consultationResponseSchema } from "./consultation-response";
-import type { z } from "zod";
+import { apiClient as api } from "@/shared/lib/api-client";
+import type {
+  Conversation,
+  ConversationDetail,
+  ConversationListResponse,
+  ListConversationParams,
+  MessageHistoryResponse,
+  MessageHistoryParams,
+  CreateConversationInput,
+  RenameConversationInput,
+  PinConversationInput,
+  ArchiveConversationInput,
+  DeleteConversationResponse,
+  DeleteAllConversationsResponse,
+  StopRunResponse,
+} from "../types/chat.types";
 
-type History = {
-  messages: ChatMessage[];
-  pending: ChatInteractionRequest | null;
-  screening: PublicResultData | null;
-};
-const chats = new Map<string, ChatConversation>();
-const histories = new Map<string, History>();
-
-onDemoReset(() => {
-  chats.clear();
-  histories.clear();
-});
-
+const base = "/v1/conversations";
+type Result<T> = { data: T };
 export const chatApi = {
-  async list(signal: AbortSignal) {
-    signal.throwIfAborted();
-    return [...chats.values()].reverse();
+  async list(params: ListConversationParams, signal: AbortSignal) {
+    return (await api.get<Result<ConversationListResponse>>(base, { params, signal })).data.data;
   },
-  async create(input: { catId?: string; title?: string }, signal: AbortSignal) {
-    const cat = (await catsApi.listAll(signal)).find((c) => c.id === input.catId);
-    const row = {
-      id: crypto.randomUUID(),
-      title: input.title || "Chat baru",
-      updatedAt: new Date().toISOString(),
-      catId: cat?.id ?? null,
-      catName: cat?.name ?? null,
-    };
-    chats.set(row.id, row);
-    histories.set(row.id, { messages: [], pending: null, screening: null });
-    return row;
+  async detail(id: string, signal: AbortSignal) {
+    return (await api.get<Result<ConversationDetail>>(base + "/" + id, { signal })).data.data;
   },
-  async change(id: string, title?: string) {
-    const row = chats.get(id);
-    if (!row) return;
-    if (title === undefined) {
-      chats.delete(id);
-      histories.delete(id);
-    } else chats.set(id, { ...row, title });
+  async history(id: string, params: MessageHistoryParams, signal: AbortSignal) {
+    return (
+      await api.get<MessageHistoryResponse>(base + "/" + id + "/messages", { params, signal })
+    ).data;
   },
-  async history(id: string, signal: AbortSignal): Promise<History> {
-    signal.throwIfAborted();
-    const history = histories.get(id);
-    if (!history) throw new Error("Chat tidak ditemukan");
-    return history;
+  async create({ input, signal }: { input: CreateConversationInput; signal: AbortSignal }) {
+    return (await api.post<Result<Conversation>>(base, input, { signal })).data.data;
   },
-  async submit(
-    id: string,
-    input: { message: string } | { interactionId: string; response: unknown },
-    signal: AbortSignal,
-  ): Promise<z.infer<typeof consultationResponseSchema>> {
-    signal.throwIfAborted();
-    const history = histories.get(id);
-    if (!history) throw new Error("Chat tidak ditemukan");
-    const message = "Ini demo tampilan chat. Pesan tidak dikirim ke layanan konsultasi.";
-    const messages = [...history.messages];
-    if ("message" in input)
-      messages.push({ id: crypto.randomUUID(), role: "user", text: input.message, parts: [] });
-    messages.push({ id: crypto.randomUUID(), role: "assistant", text: message, parts: [] });
-    histories.set(id, { ...history, messages });
-    return { type: "error", code: "DEMO", message };
+  async rename({ id, title }: RenameConversationInput) {
+    return (await api.patch<Result<Conversation>>(base + "/" + id + "/title", { title })).data.data;
+  },
+  async pin({ id, pinned }: PinConversationInput) {
+    return (await api.patch<Result<Conversation>>(base + "/" + id + "/pin", { pinned })).data.data;
+  },
+  async archive({ id, archived }: ArchiveConversationInput) {
+    return (await api.patch<Result<Conversation>>(base + "/" + id + "/archive", { archived })).data
+      .data;
+  },
+  async remove(id: string) {
+    return (await api.delete<Result<DeleteConversationResponse>>(base + "/" + id)).data.data;
+  },
+  async removeAll() {
+    return (
+      await api.delete<Result<DeleteAllConversationsResponse>>(base, { data: { confirm: true } })
+    ).data.data;
+  },
+  async stop(id: string, runId: string) {
+    return (await api.post<StopRunResponse>(base + "/" + id + "/runs/" + runId + "/stop")).data;
   },
 };

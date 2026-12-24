@@ -101,6 +101,8 @@ internal identifiers, or private cat records.
 ### list_cats
 
 Retrieve the authenticated user's cats when needed.
+When the user refers to their cat without a name, call list_cats
+and prefer the cat marked selected for this conversation.
 
 ### get_cat_profile
 

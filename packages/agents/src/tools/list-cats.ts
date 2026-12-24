@@ -25,7 +25,7 @@ export const listCats = createTool({
       "Memuat daftar kucing",
     );
 
-    return prisma.cat.findMany({
+    const cats = await prisma.cat.findMany({
       where: {
         userId: context.userId,
       },
@@ -35,5 +35,6 @@ export const listCats = createTool({
         name: true,
       },
     });
+    return cats.map((cat) => ({ ...cat, selected: cat.id === context.selectedCatId }));
   },
 });

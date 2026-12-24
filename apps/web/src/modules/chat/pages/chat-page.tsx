@@ -1,41 +1,30 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import type { ChatAction } from "../types/chat.types";
+import { useLayoutEffect, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { StreamMarkdown } from "@anvia/react";
+import { MessageContent, CopyMessage } from "../components/message-content";
 import {
   ArrowDown,
   Cat,
   ChevronDown,
-  Copy,
   HeartPulse,
   Leaf,
   MessageCircle,
-  Moon,
   PanelLeft,
   Pencil,
   Plus,
   RefreshCw,
-  Sun,
   Utensils,
   SquarePen,
 } from "lucide-react";
-import { toast } from "sonner";
+
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@anvia/ui/components/sheet";
 import { useConsultation } from "../hooks/use-consultation";
 import { ChatComposer } from "../components/chat-composer";
-import { ChatQuestions } from "../components/chat-questions";
 import { ChatResult } from "../components/chat-result";
 import { ChatSidebar } from "../components/chat-sidebar";
 import { ToolActivity } from "../components/tool-activity";
 import "./chat.css";
 
-const markdownComponents: React.ComponentProps<typeof StreamMarkdown>["components"] = {
-  img: () => null,
-  a: ({ href, children }) => (
-    <a href={href} target="_blank" rel="noreferrer">
-      {children}
-    </a>
-  ),
-};
 const ideas = [
   { icon: HeartPulse, label: "Kenali gejala", text: "Apa saja tanda kucing sedang sakit?" },
   {
@@ -86,6 +75,7 @@ function WelcomeCat() {
 
 export function ChatPage({
   name,
+  email,
   userId,
   cats,
   catsLoading,
@@ -93,13 +83,14 @@ export function ChatPage({
   onSignOut,
 }: {
   name: string;
+  email: string;
   userId: string;
   cats: Array<{ id: string; name: string; photoUrl?: string }>;
   catsLoading: boolean;
   onRetryCats?: () => void;
   onSignOut?: () => void | Promise<void>;
 }) {
-  const [sidebar, setSidebar] = useState(true),
+  const [sidebar, setSidebar] = useState(() => localStorage.getItem("ac-sidebar") !== "rail"),
     [mobile, setMobile] = useState(false);
   const [dark, setDark] = useState(() => localStorage.getItem("ac-theme") === "dark");
   const [catId, setCatId] = useState<string | null>(null);
@@ -108,17 +99,30 @@ export function ChatPage({
   const [away, setAway] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLDetailsElement>(null);
-  const { activeId, conversations, history, busy, changing, select, run, change, stop } =
-    useConsultation(userId);
-  const active = conversations.data?.find((c) => c.id === activeId);
+  const {
+    activeId,
+    detail,
+    search,
+    setSearch,
+    archived,
+    setArchived,
+    conversations,
+    history,
+    messages,
+    activity,
+    busy,
+    changing,
+    select,
+    run,
+    change,
+    stop,
+  } = useConsultation(userId);
+  const active = detail.data;
   const chosen = activeId ? active?.catId : catId;
   const selected = cats.find((c) => c.id === chosen);
-  const profile = selected?.name ?? active?.catName;
-  const messages = history.data?.messages;
-  const pending = history.data?.pending;
-  const saved = history.data?.screening;
+  const profile = selected?.name ?? active?.cat?.name;
   const locked = busy || changing;
-  const disabled = locked || !!pending || !!(activeId && (!active || !history.data));
+  const disabled = locked || !!(activeId && (!active || !history.data));
   const stick = useRef(true);
   const bottom = useCallback(() => {
     const el = scroll.current;
@@ -164,18 +168,98 @@ export function ChatPage({
       setEditing(oldEdit);
     }
   }
+  const anchor = useRef<{ id: string | null; height: number; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = scroll.current;
+    const prev = anchor.current;
+    if (!prev || history.isFetchingNextPage) return;
+    anchor.current = null;
+    if (el && activeId === prev.id) el.scrollTop = prev.top + el.scrollHeight - prev.height;
+  }, [activeId, history.isFetchingNextPage]);
+  function older() {
+    const el = scroll.current;
+    if (!el || history.isFetching) return;
+    stick.current = false;
+    anchor.current = { id: activeId, height: el.scrollHeight, top: el.scrollTop };
+    void history.fetchNextPage();
+  }
+
+  const [focusRequest, requestFocus] = useState(0);
+  function toggleSidebar() {
+    localStorage.setItem("ac-sidebar", sidebar ? "rail" : "open");
+    setSidebar(!sidebar);
+  }
+  function openSearch() {
+    if (window.matchMedia("(max-width: 950px)").matches) setMobile(true);
+    else setSidebar(true);
+    requestFocus((n) => n + 1);
+  }
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (
+        !(e.ctrlKey || e.metaKey) ||
+        e.altKey ||
+        e.repeat ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      if (e.key.toLowerCase() === "k" && !e.shiftKey) {
+        e.preventDefault();
+        openSearch();
+      }
+      if (e.key.toLowerCase() === "o" && e.shiftKey) {
+        e.preventDefault();
+        if (locked) return;
+        setArchived(false);
+        setSearch("");
+        choose(null);
+        requestAnimationFrame(() => document.getElementById("ac-input")?.focus());
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  });
   const sideProps = {
+    email,
+    dark,
+    focusRequest,
+    openSearch,
+    toggleTheme: () => {
+      localStorage.setItem("ac-theme", dark ? "light" : "dark");
+      setDark(!dark);
+    },
+
+    search,
+    setSearch,
+    archived,
+    onToggleArchive: () => {
+      setArchived(!archived);
+      setSearch("");
+    },
+    more: conversations.hasNextPage,
+    loadingMore: conversations.isFetchingNextPage,
+    moreError: conversations.isFetchNextPageError,
+    onMore: () => void conversations.fetchNextPage(),
     name,
-    conversations: conversations.data ?? [],
+    conversations: (conversations.data?.pages.flatMap((page) => page.data) ?? []).map((chat) => ({
+      updatedAt: chat.lastMessageAt,
+      ...chat,
+      photoUrl: cats.find((cat) => cat.id === chat.catId)?.photoUrl,
+      catName: cats.find((cat) => cat.id === chat.catId)?.name ?? null,
+    })),
     activeId,
     disabled: locked,
     loading: conversations.isPending,
     onSelect: choose,
-    onRetry: conversations.isError ? () => void conversations.refetch() : undefined,
+    onRetry:
+      conversations.isError && !conversations.data ? () => void conversations.refetch() : undefined,
     onSignOut,
-    onChange: async (id: string, title?: string) => {
-      const ok = await change(id, title);
-      if (ok && title === undefined && id === activeId) {
+    onChange: async (action: ChatAction) => {
+      const ok = await change(action);
+      if (
+        ok &&
+        (action.type === "removeAll" || (action.type === "remove" && action.id === activeId))
+      ) {
         reset();
         setCatId(null);
         setMobile(false);
@@ -269,11 +353,9 @@ export function ChatPage({
   );
   return (
     <div className={theme + " ac-shell"}>
-      {sidebar && (
-        <aside>
-          <ChatSidebar {...sideProps} onClose={() => setSidebar(false)} />
-        </aside>
-      )}
+      <aside data-rail={!sidebar}>
+        <ChatSidebar {...sideProps} collapsed={!sidebar} onClose={toggleSidebar} />
+      </aside>
       <Sheet open={mobile} onOpenChange={setMobile}>
         <SheetContent
           side="left"
@@ -293,29 +375,8 @@ export function ChatPage({
           >
             <PanelLeft size={20} />
           </button>
-          {!sidebar && (
-            <button
-              className="ac-icon ac-desktop"
-              aria-label="Buka sidebar"
-              onClick={() => setSidebar(true)}
-            >
-              <PanelLeft size={19} />
-            </button>
-          )}
-          <h1>
-            {active?.title ?? <span className={sidebar ? "ac-mobile-title" : ""}>AnabulCare</span>}
-          </h1>
-          <button
-            className="ac-icon"
-            title={dark ? "Mode terang" : "Mode gelap"}
-            aria-label={dark ? "Mode terang" : "Mode gelap"}
-            onClick={() => {
-              localStorage.setItem("ac-theme", dark ? "light" : "dark");
-              setDark(!dark);
-            }}
-          >
-            {dark ? <Sun size={19} /> : <Moon size={18} />}
-          </button>
+          <h1>{active?.title ?? <span className="ac-mobile-title">AnabulCare</span>}</h1>
+
           <button
             className="ac-icon"
             disabled={locked}
@@ -356,9 +417,21 @@ export function ChatPage({
               }}
             >
               <div className="ac-width ac-log">
+                {history.hasNextPage && (
+                  <button className="ac-more" disabled={history.isFetching || busy} onClick={older}>
+                    {history.isFetchingNextPage
+                      ? "Memuat…"
+                      : history.isFetchNextPageError
+                        ? "Coba muat lagi"
+                        : "Muat pesan sebelumnya"}
+                  </button>
+                )}
+                {detail.isError && (
+                  <button onClick={() => void detail.refetch()}>Coba muat detail chat lagi</button>
+                )}
                 {history.isPending ? (
                   <p role="status">Memuat chat…</p>
-                ) : history.isError ? (
+                ) : history.isError && !history.data ? (
                   <button onClick={() => void history.refetch()}>
                     Chat gagal dimuat. Coba lagi
                   </button>
@@ -376,30 +449,12 @@ export function ChatPage({
                         (user ? (
                           <div className="ac-bubble">{m.text}</div>
                         ) : (
-                          <StreamMarkdown
-                            className="ac-md"
-                            content={m.text}
-                            components={markdownComponents}
-                          />
+                          <MessageContent text={m.text} citations={m.citations} />
                         ))}
                       {m.result && <ChatResult result={m.result} />}
                       {!live && m.text && (
                         <div className="ac-actions">
-                          <button
-                            className="ac-icon"
-                            aria-label="Salin pesan"
-                            title="Salin"
-                            onClick={async () => {
-                              try {
-                                await navigator.clipboard.writeText(m.text);
-                                toast.success("Pesan disalin");
-                              } catch {
-                                toast.error("Tidak bisa menyalin pesan");
-                              }
-                            }}
-                          >
-                            <Copy size={15} />
-                          </button>
+                          <CopyMessage text={m.text} />
                           {user ? (
                             <button
                               className="ac-icon"
@@ -430,25 +485,25 @@ export function ChatPage({
                   );
                 })}
                 {busy && (
+                  <div role="status">
+                    <ToolActivity
+                      parts={[
+                        {
+                          id: "activity",
+                          type: "tool",
+                          toolName: activity || "Memproses pertanyaan",
+                          state: "running",
+                        },
+                      ]}
+                    />
+                  </div>
+                )}
+                {busy && (
                   <div role="status" className="ac-dots" aria-label="Menyiapkan jawaban">
                     <i />
                     <i />
                     <i />
                   </div>
-                )}
-                {saved && !messages?.some((m) => m.result?.message === saved.message) && (
-                  <ChatResult result={saved} showMessage />
-                )}
-                {pending && (
-                  <ChatQuestions
-                    key={pending.id}
-                    interaction={pending}
-                    disabled={locked}
-                    onAnswer={async (response) => {
-                      bottom();
-                      await run({ interactionId: pending.id, response });
-                    }}
-                  />
                 )}
               </div>
             </div>
@@ -458,13 +513,7 @@ export function ChatPage({
                   <ArrowDown size={17} />
                 </button>
               )}
-              {pending && !busy ? (
-                <button className="ac-pending" onClick={bottom}>
-                  Lengkapi pertanyaan di atas
-                </button>
-              ) : (
-                composer
-              )}
+              {composer}
             </div>
           </>
         )}

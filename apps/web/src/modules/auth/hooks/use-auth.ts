@@ -64,6 +64,7 @@ export function useLogoutMutation() {
       } finally {
         clearAccessToken();
         queryClient.setQueryData(authKeys.me, null);
+        await queryClient.cancelQueries({ queryKey: ["chat"] });
         queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "auth" });
       }
     },

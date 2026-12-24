@@ -1,29 +1,21 @@
-import type { Context } from "hono";
+import { PassThrough } from "node:stream";
 
-import { streamSSE } from "hono/streaming";
+import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+
+import { createClientStreamResponse } from "@anvia/server";
+
+import type { ClientStreamEvent } from "@anvia/client";
 
 import { prisma } from "@anvia/db";
 
-import {
-  generalAgent,
-  agentContext,
-  parseCitations,
-  allowWebQuery,
-} from "@anvia/agents";
+import { generalAgent, agentContext, parseCitations, allowWebQuery } from "@anvia/agents";
 
 import type { AgentContext } from "@anvia/agents";
 
-import {
-  getConversation,
-  generateConversationTitle,
-  touchConversation,
-} from "./chat.service";
+import { getConversation, generateConversationTitle } from "./chat.service";
 
-import {
-  startRun,
-  finishRun,
-} from "./chat.registry";
+import { startRun, finishRun } from "./chat.registry";
 
 export async function streamChat(
   c: Context,
@@ -31,10 +23,7 @@ export async function streamChat(
   conversationId: string,
   message: string,
 ) {
-  const conversation = await getConversation(
-    userId,
-    conversationId,
-  );
+  const conversation = await getConversation(userId, conversationId);
 
   if (conversation.mode !== "GENERAL") {
     throw new HTTPException(400, {
@@ -42,204 +31,243 @@ export async function streamChat(
     });
   }
 
-  const run = startRun(
-    conversationId,
-    userId,
-  );
+  const run = startRun(conversationId, userId);
+
+  const events = new PassThrough({
+    objectMode: true,
+  });
 
   const timeout = AbortSignal.timeout(60_000);
 
-  const signal = AbortSignal.any([
-    run.controller.signal,
-    c.req.raw.signal,
-    timeout,
-  ]);
+  const signal = AbortSignal.any([run.controller.signal, c.req.raw.signal, timeout]);
 
-  return streamSSE(c, async (stream) => {
-    let disconnected = false;
+  const runId = run.runId;
 
-    stream.onAbort(() => {
-      disconnected = true;
+  let completed = false;
+
+  function send(event: ClientStreamEvent) {
+    if (!events.destroyed && !events.writableEnded) {
+      events.write(event);
+    }
+  }
+
+  events.once("close", () => {
+    if (!completed) {
       run.controller.abort();
-    });
+    }
+  });
 
-    async function send(
-      event: string,
-      data: Record<string, unknown> = {},
-    ) {
-      if (disconnected) {
-        return;
-      }
+  const context: AgentContext = {
+    userId,
+    selectedCatId: conversation.catId,
+    sessionId: conversationId,
+    prompt: message,
+    signal,
 
-      await stream.writeSSE({
-        event,
+    sources: new Map(),
+    diseaseIds: new Set(),
 
-        data: JSON.stringify({
-          runId: run.runId,
-          ...data,
-        }),
+    webIndex: 0,
+
+    allowWebQuery,
+
+    onActivity(status) {
+      if (signal.aborted) return;
+
+      send({
+        type: "data",
+        runId,
+        name: "activity",
+        data: status,
+        transient: true,
       });
-    }
+    },
+  };
 
-    let activityQueue = Promise.resolve();
-
-    function queueActivity(status: string) {
-      activityQueue = activityQueue
-        .then(async () => {
-          if (!signal.aborted) {
-            await send("activity", {
-              status,
-            });
-          }
-        })
-        .catch(() => {
-          run.controller.abort();
-        });
-    }
-
+  async function execute() {
     try {
-      await send("started", {
-        conversationId,
+      send({
+        type: "run_start",
+        runId,
+        source: "agent",
       });
 
       signal.throwIfAborted();
-
-      const context: AgentContext = {
-        userId,
-        sessionId: conversationId,
-        prompt: message,
-        signal,
-
-        sources: new Map(),
-        diseaseIds: new Set(),
-
-        webIndex: 0,
-
-        allowWebQuery,
-
-        onActivity(status) {
-          queueActivity(status);
-        },
-      };
 
       const result = await agentContext.run(
         context,
 
-        async () => {
-          return generalAgent.generate({
+        () =>
+          generalAgent.generate({
             prompt: message,
 
             session: {
-              userId,
               sessionId: conversationId,
+              userId,
             },
 
             abortSignal: signal,
-          });
-        },
+          }),
       );
-
-      await activityQueue;
 
       signal.throwIfAborted();
 
       if (result.type === "blocked") {
-        await send("blocked", {
-          message: "Jawaban tidak lolos pemeriksaan.",
+        send({
+          type: "run_end",
+          runId,
+          status: "blocked",
         });
 
         return;
       }
 
       if (result.type !== "response") {
-        await send("error", {
-          message: "Agent belum menghasilkan jawaban.",
-        });
-
-        return;
+        throw new Error("Unexpected agent outcome");
       }
 
-      const response = parseCitations(
-        result.output,
-        context.sources,
-      );
+      const response = parseCitations(result.output, context.sources);
 
       if (!response) {
-        await send("blocked", {
-          message: "Referensi jawaban tidak valid.",
+        send({
+          type: "run_end",
+          runId,
+          status: "blocked",
         });
 
         return;
       }
+
+      const messageId = result.runId;
+      const partId = crypto.randomUUID();
+
+      const citations = response.citations.map(({ id, index, title, urls }) => ({
+        id,
+        index,
+        title,
+        urls,
+      }));
 
       signal.throwIfAborted();
 
-      await prisma.conversationResponse.create({
-        data: {
-          conversationId,
-          runId: result.runId,
+      await prisma.$transaction([
+        prisma.conversationResponse.create({
+          data: {
+            conversationId,
+            runId: result.runId,
+            citations,
+          },
+        }),
 
-          citations: response.citations.map(
-            ({ id, index, title, urls }) => ({
-              id,
-              index,
-              title,
-              urls,
-            }),
-          ),
-        },
-      });
+        prisma.conversation.update({
+          where: {
+            id: conversationId,
+            userId,
+          },
 
-      await touchConversation(
-        userId,
-        conversationId,
-      );
+          data: {
+            lastMessageAt: new Date(),
+          },
+        }),
+      ]);
 
       if (conversation.titleStatus === "PENDING") {
-        void generateConversationTitle(
-          userId,
-          conversationId,
-          message,
-        ).catch(() => {
+        void generateConversationTitle(userId, conversationId, message).catch(() => {
           console.error("Auto title failed");
         });
       }
 
-      await send("final", {
-        messageId: result.runId,
-        content: response.content,
-        citations: response.citations,
+      send({
+        type: "message_start",
+        runId,
+        messageId,
+        role: "assistant",
       });
-    } catch (error) {
-      if (timeout.aborted) {
-        await send("error", {
-          message: "Waktu pemrosesan habis.",
+
+      send({
+        type: "text_start",
+        runId,
+        messageId,
+        partId,
+      });
+
+      send({
+        type: "text_delta",
+        runId,
+        messageId,
+        partId,
+        delta: response.content,
+      });
+
+      send({
+        type: "text_end",
+        runId,
+        messageId,
+        partId,
+      });
+
+      send({
+        type: "message_end",
+        runId,
+        messageId,
+
+        metadata: {
+          citations,
+        },
+      });
+
+      send({
+        type: "run_end",
+        runId,
+        status: "completed",
+        text: response.content,
+      });
+    } catch {
+      if (signal.aborted && !timeout.aborted) {
+        send({
+          type: "run_end",
+          runId,
+          status: "cancelled",
         });
 
         return;
       }
 
-      if (signal.aborted) {
-        await send("stopped");
+      send({
+        type: "error",
+        runId,
 
-        return;
-      }
+        error: {
+          message: timeout.aborted ? "Waktu pemrosesan habis." : "Gagal memproses pesan.",
+        },
+      });
 
-      console.error(
-        "Chat generation failed",
-        error instanceof Error
-          ? error.name
-          : "UnknownError",
-      );
-
-      await send("error", {
-        message: "Gagal memproses pesan.",
+      send({
+        type: "run_end",
+        runId,
+        status: "error",
       });
     } finally {
-      finishRun(
-        conversationId,
-        run.runId,
-      );
+      completed = true;
+
+      events.end();
+
+      finishRun(conversationId, runId);
     }
+  }
+
+  const response = createClientStreamResponse({
+    events,
+
+    format: "sse",
+
+    headers: {
+      "Cache-Control": "no-cache, no-transform",
+      "X-Accel-Buffering": "no",
+    },
   });
+
+  void execute();
+
+  return response;
 }

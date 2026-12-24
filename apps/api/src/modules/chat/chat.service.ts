@@ -61,10 +61,10 @@ export async function listConversations(
       : null,
 
     ...(q && {
-      title: {
-        contains: q,
-        mode: "insensitive" as const,
-      },
+      OR: [
+        { title: { contains: q, mode: "insensitive" as const } },
+        { cat: { is: { userId, name: { contains: q, mode: "insensitive" as const } } } },
+      ],
     }),
   };
 

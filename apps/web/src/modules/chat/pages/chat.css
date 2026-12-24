@@ -77,7 +77,6 @@
 .ac-cats:hover,
 .ac-row:hover,
 .ac-row[data-current="true"],
-.ac-options button:hover,
 .ac-picker :is(button, a):hover,
 .ac-picker button[aria-pressed="true"] {
   background: var(--tint);
@@ -103,7 +102,6 @@
 .ac-row,
 .ac-account,
 .ac-cats,
-.ac-options button,
 .ac dialog h2,
 .ac header,
 .ac-ideas button,
@@ -213,19 +211,6 @@
 }
 .ac-row:is(:hover, :focus-within, [data-current="true"]) > .ac-icon {
   opacity: 1;
-}
-.ac-options {
-  margin: 0 5px 6px;
-  width: 100%;
-  background: var(--paper);
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-  padding: 4px;
-}
-.ac-options button {
-  width: 100%;
-  padding: 7px 10px;
-  border-radius: 7px;
 }
 .ac-danger {
   color: #d15454;
@@ -708,6 +693,255 @@
 
 @media (min-width: 951px) {
   .ac-mobile-title {
+    display: none;
+  }
+}
+
+.ac-more {
+  padding: 7px 9px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+.ac-more:hover {
+  background: var(--tint);
+}
+.ac-more {
+  display: block;
+  margin: 6px auto;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+}
+.ac-scroll {
+  overflow-anchor: none;
+}
+
+.ac-md a.ac-citation {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: super;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 12px;
+  margin: 0 2px;
+  background: var(--tint);
+  text-decoration: none;
+}
+.ac-md a.ac-citation:hover {
+  background: var(--green);
+  color: var(--paper);
+}
+.ac-md pre,
+.ac-md table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ac-md pre {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.ac-md th {
+  background: var(--soft);
+}
+.ac-sources[open] ul.ac-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.ac-reference-grid a {
+  display: block;
+  border: 1px solid var(--edge);
+  padding: 12px;
+  border-radius: 14px;
+  height: 100%;
+  overflow-wrap: anywhere;
+}
+.ac-reference-grid a:hover {
+  background: var(--soft);
+  border-color: var(--green);
+}
+.ac-reference-grid span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.ac-reference-grid svg:last-child {
+  margin-left: auto;
+}
+.ac-reference-grid strong {
+  display: block;
+  font-size: 13px;
+  margin-top: 5px;
+  font-weight: 550;
+}
+.ac dialog label {
+  display: block;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.ac dialog label input {
+  display: block;
+  margin-top: 8px;
+}
+
+.ac-shell > aside {
+  width: 276px;
+  overflow: hidden;
+}
+.ac-shell > aside[data-rail="true"] {
+  width: 72px;
+}
+.ac-side {
+  background: color-mix(in srgb, var(--soft) 84%, var(--tint));
+  padding: 0 12px;
+  overflow: hidden;
+}
+.ac-side .ac-brand {
+  height: 66px;
+}
+.ac-side kbd {
+  margin-left: auto;
+  white-space: nowrap;
+  font-weight: 500;
+  font-family: inherit;
+  font-size: 10px;
+  opacity: 0.72;
+}
+.ac-search input {
+  min-width: 0;
+}
+.ac-side .ac-cats,
+.ac-new {
+  white-space: nowrap;
+}
+.ac-side nav {
+  border-top: 1px solid var(--edge);
+  margin-top: 10px;
+}
+.ac-side h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 11.5px;
+}
+.ac-row {
+  flex-wrap: nowrap;
+}
+.ac-row > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+}
+.ac-row > button:first-child span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ac-row img {
+  height: 21px;
+  width: 21px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.ac-row > button:first-child svg {
+  color: var(--dim);
+}
+.ac-row[data-current="true"] {
+  background: color-mix(in srgb, var(--green) 14%, var(--soft));
+  font-weight: 600;
+  color: var(--green);
+}
+.ac-row > .ac-icon[aria-expanded="true"] {
+  opacity: 1;
+}
+.ac-side .ac-account {
+  width: 100%;
+  padding: 13px 8px;
+  margin-top: auto;
+  flex: none;
+}
+.ac-account:hover,
+.ac-account[aria-expanded="true"] {
+  color: var(--green);
+  background: var(--tint);
+}
+.ac-side[data-rail="true"] .ac-brand a,
+.ac-side[data-rail="true"] :is(.ac-new, .ac-cats) > :is(span, kbd),
+.ac-side[data-rail="true"] .ac-account :is(strong, svg) {
+  display: none;
+}
+.ac-side[data-rail="true"] :is(.ac-brand, .ac-new, .ac-cats, .ac-account) {
+  justify-content: center;
+  padding-inline: 0;
+}
+.ac-popup.ac {
+  width: 224px;
+  max-width: 90vw;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 8px 30px #12261b24;
+  border: 1px solid var(--edge);
+  padding: 5px;
+  border-radius: 15px;
+}
+.ac-popup [role="menuitem"] {
+  padding: 10px 11px;
+  font-size: 13px;
+  gap: 11px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ac-popup [role="menuitem"][data-highlighted] {
+  background: var(--tint);
+  color: var(--green);
+}
+.ac-popup hr {
+  border-color: var(--edge);
+  margin: 4px 8px;
+}
+.ac-popup .ac-danger,
+.ac-popup .ac-danger[data-highlighted] {
+  color: #c54545;
+}
+.ac-popup.ac-dark .ac-danger {
+  color: #ffa59e;
+}
+.ac-side dialog {
+  overflow-wrap: anywhere;
+}
+.ac-skeleton i {
+  display: block;
+  height: 12px;
+  margin: 20px 6px;
+  background: var(--edge);
+  border-radius: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-shell > aside {
+    transition: width 0.2s ease;
+  }
+  .ac-skeleton i {
+    animation: ac-pulse 1s ease-in-out infinite alternate;
+  }
+}
+@keyframes ac-pulse {
+  to {
+    opacity: 0.38;
+  }
+}
+@media (max-width: 950px) {
+  .ac-side kbd {
     display: none;
   }
 }

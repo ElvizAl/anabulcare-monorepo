@@ -57,6 +57,7 @@ export function ChatRouteView() {
     <ChatPage
       key={user.id}
       name={user.name}
+      email={user.email}
       userId={user.id}
       cats={(cats.data ?? []).map(({ id, name, userId }) => ({
         id,

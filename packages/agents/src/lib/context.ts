@@ -7,6 +7,7 @@ export type AgentSource = {
 };
 
 export type AgentContext = {
+  selectedCatId?: string | null;
   userId: string;
   sessionId: string;
   prompt: string;

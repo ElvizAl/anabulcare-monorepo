@@ -181,6 +181,9 @@ importers:
       '@anvia/agents':
         specifier: workspace:*
         version: link:../../packages/agents
+      '@anvia/client':
+        specifier: ^1.12.0
+        version: 1.12.0(@anvia/core@1.28.0(zod@4.6.7))
       '@anvia/core':
         specifier: ^1.28.0
         version: 1.28.0(zod@4.6.7)
@@ -190,6 +193,9 @@ importers:
       '@anvia/env':
         specifier: workspace:*
         version: link:../../packages/env
+      '@anvia/server':
+        specifier: ^1.5.1
+        version: 1.5.1(@anvia/client@1.12.0(@anvia/core@1.28.0(zod@4.6.7)))
       '@anvia/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -221,6 +227,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@anvia/client':
+        specifier: ^1.12.0
+        version: 1.12.0(@anvia/core@1.28.0(zod@4.6.7))
       '@anvia/react':
         specifier: ^1.6.0
         version: 1.6.0(@anvia/client@1.12.0(@anvia/core@1.28.0(zod@4.6.7)))(@anvia/core@1.28.0(zod@4.6.7))(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -263,6 +272,12 @@ importers:
       react-hook-form:
         specifier: ^7.91.0
         version: 7.93.0(@types/react@19.3.0)(react@19.3.0)
+      react-markdown:
+        specifier: ^10.1.0
+        version: 10.1.0(@types/react@19.3.0)(react@19.3.0)
+      remark-gfm:
+        specifier: ^4.0.1
+        version: 4.0.1
       sonner:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -535,6 +550,15 @@ packages:
       '@xterm/addon-fit':
         optional: true
       '@xterm/xterm':
+        optional: true
+
+  '@anvia/server@1.5.1':
+    resolution: {integrity: sha512-Z+8kDYSAugcfEmo4cyl9zlDPi2Mc6O0XuuE2+i7rJXxdsu9kTV+wVXMWsZXocesrRpE1ldz7IGhjSAVJ1Kaz+g==}
+    peerDependencies:
+      '@anvia/client': ^1.9.1
+      '@anvia/durable': '>=0.8.0 <2.0.0'
+    peerDependenciesMeta:
+      '@anvia/durable':
         optional: true
 
   '@babel/code-frame@7.29.17':
@@ -4430,6 +4454,10 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
       - supports-color
+
+  '@anvia/server@1.5.1(@anvia/client@1.12.0(@anvia/core@1.28.0(zod@4.6.7)))':
+    dependencies:
+      '@anvia/client': 1.12.0(@anvia/core@1.28.0(zod@4.6.7))
 
   '@babel/code-frame@7.29.17':
     dependencies:
