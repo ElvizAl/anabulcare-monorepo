@@ -1,4 +1,9 @@
+export {
+  allowWebQuery,
+} from "./guardrails/web-search";
 export { generalAgent } from "./agents/general";
+
+export { generateTitle } from "./utils/generate-title";
 
 export { agentContext } from "./lib/context";
 

@@ -8,14 +8,12 @@ export const getCatProfile = createTool({
   name: "get_cat_profile",
 
   description: `
-    Retrieve a cat profile belonging to
-    the authenticated user.
-
-    Use the profile to personalize relevant answers.
+    Retrieve a cat profile belonging to the authenticated user.
+    Use this information to personalize relevant answers.
   `,
 
   inputSchema: z.object({
-    catId: z.string().min(1),
+    catId: z.string().uuid(),
   }),
 
   handler: async ({ catId }) => {
@@ -23,9 +21,7 @@ export const getCatProfile = createTool({
 
     context.signal.throwIfAborted();
 
-    context.onActivity?.(
-      "Membaca profil kucing",
-    );
+    context.onActivity?.("Membaca profil kucing");
 
     const cat = await prisma.cat.findFirst({
       where: {
@@ -37,9 +33,12 @@ export const getCatProfile = createTool({
         id: true,
         name: true,
         breed: true,
-        sex: true,
+        gender: true,
         birthDate: true,
         weight: true,
+        isNeutered: true,
+        vaccinationStatus: true,
+        medicalHistory: true,
       },
     });
 
@@ -52,9 +51,6 @@ export const getCatProfile = createTool({
     return {
       ...cat,
       birthDate: cat.birthDate?.toISOString() ?? null,
-      weight: cat.weight == null
-        ? null
-        : Number(cat.weight),
     };
   },
 });

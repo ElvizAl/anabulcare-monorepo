@@ -178,6 +178,12 @@ importers:
 
   apps/api:
     dependencies:
+      '@anvia/agents':
+        specifier: workspace:*
+        version: link:../../packages/agents
+      '@anvia/core':
+        specifier: ^1.28.0
+        version: 1.28.0(zod@4.6.7)
       '@anvia/db':
         specifier: workspace:*
         version: link:../../packages/db

@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@anvia/agents": "workspace:*",
+    "@anvia/core": "^1.28.0",
     "@anvia/db": "workspace:*",
     "@anvia/env": "workspace:*",
     "@anvia/shared": "workspace:*",
