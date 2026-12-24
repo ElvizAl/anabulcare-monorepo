@@ -14,7 +14,10 @@
   },
   "dependencies": {
     "@anvia/core": "^1.28.0",
+    "@anvia/db": "workspace:*",
     "@anvia/env": "workspace:*",
+    "@anvia/extensions": "^0.9.0",
+    "@anvia/memory-prisma": "^1.5.1",
     "@anvia/openai": "^1.6.0",
     "@anvia/qdrant": "^1.3.0",
     "@anvia/shared": "workspace:*",

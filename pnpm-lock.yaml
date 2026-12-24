@@ -291,9 +291,18 @@ importers:
       '@anvia/core':
         specifier: ^1.28.0
         version: 1.28.0(zod@4.6.7)
+      '@anvia/db':
+        specifier: workspace:*
+        version: link:../db
       '@anvia/env':
         specifier: workspace:*
         version: link:../env
+      '@anvia/extensions':
+        specifier: ^0.9.0
+        version: 0.9.0(@anvia/core@1.28.0(zod@4.6.7))(zod@4.6.7)
+      '@anvia/memory-prisma':
+        specifier: ^1.5.1
+        version: 1.5.1(@anvia/core@1.28.0(zod@4.6.7))(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.5)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@7.0.2))(typescript@7.0.2))
       '@anvia/openai':
         specifier: ^1.6.0
         version: 1.6.1(@anvia/core@1.28.0(zod@4.6.7))(undici@7.30.5)(zod@4.6.7)
@@ -325,6 +334,9 @@ importers:
       '@anvia/env':
         specifier: workspace:*
         version: link:../env
+      '@anvia/memory-prisma':
+        specifier: ^1.5.1
+        version: 1.5.1(@anvia/core@1.28.0(zod@4.6.7))(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.5)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@7.0.2))(typescript@7.0.2))
       '@prisma/adapter-pg':
         specifier: ^7.10.1
         version: 7.10.1
@@ -459,6 +471,33 @@ packages:
       zod: ^4.6.7
     peerDependenciesMeta:
       '@valibot/to-json-schema':
+        optional: true
+
+  '@anvia/extensions@0.9.0':
+    resolution: {integrity: sha512-KaL+NMQvqsl7W7huq7UawG71JkOS+yJUr7HF8ZTCz2JoogHq8Tu/BmYwD54vRqvwp0t/bs7o3Gl0bzmdROg4eQ==}
+    engines: {node: '>=20.3.0'}
+    peerDependencies:
+      '@anvia/core': ^1.28.0
+      quickjs-emscripten: ^0.32.0
+      zod: ^4.6.7
+    peerDependenciesMeta:
+      quickjs-emscripten:
+        optional: true
+
+  '@anvia/memory-prisma@1.5.1':
+    resolution: {integrity: sha512-W97Q0wtoBcvrXqlERJv023XH+49oDtfCZEp8LKq8Ckooxuw/SAyfsEefhvO1ZeX7Y26rVJOY+EN59DToDPJcPA==}
+    hasBin: true
+    peerDependencies:
+      '@anvia/core': ^1.28.0
+      '@prisma/client': '>=7.10.1 <8.0.0'
+      '@prisma/orm-postgres': 8.0.0-rc.28
+      temporal-polyfill: ^1.0.9
+    peerDependenciesMeta:
+      '@prisma/client':
+        optional: true
+      '@prisma/orm-postgres':
+        optional: true
+      temporal-polyfill:
         optional: true
 
   '@anvia/openai@1.6.1':
@@ -4327,6 +4366,17 @@ snapshots:
     dependencies:
       yaml: 2.9.1
       zod: 4.6.7
+
+  '@anvia/extensions@0.9.0(@anvia/core@1.28.0(zod@4.6.7))(zod@4.6.7)':
+    dependencies:
+      '@anvia/core': 1.28.0(zod@4.6.7)
+      zod: 4.6.7
+
+  '@anvia/memory-prisma@1.5.1(@anvia/core@1.28.0(zod@4.6.7))(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.5)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@7.0.2))(typescript@7.0.2))':
+    dependencies:
+      '@anvia/core': 1.28.0(zod@4.6.7)
+    optionalDependencies:
+      '@prisma/client': 7.10.1(prisma@7.10.1(@types/node@26.6.5)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@7.0.2))(typescript@7.0.2)
 
   '@anvia/openai@1.6.1(@anvia/core@1.28.0(zod@4.6.7))(undici@7.30.5)(zod@4.6.7)':
     dependencies:
