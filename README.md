@@ -4,6 +4,8 @@
 
 [Panduan Kucingku](docs/cats.md) - profil kucing, foto lokal, API, dan pengujian.
 
+[Rancangan Agentic Hybrid RAG](docs/rag.md) - ingestion, pencarian penyakit, kontrak tool, sitasi, dan evaluasi di Anvia Lens.
+
 Starter repo for **Devscale Indonesia — AI Product Engineering, Batch II**.
 
 It provides three workspace packages ready to wire together: an agent package (`packages/agents`), a backend API (`apps/api`), and a frontend web app (`apps/web`).
