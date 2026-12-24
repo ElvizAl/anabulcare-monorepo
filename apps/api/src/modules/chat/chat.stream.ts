@@ -14,6 +14,7 @@ import { generalAgent, agentContext, parseCitations, allowWebQuery } from "@anvi
 import type { AgentContext } from "@anvia/agents";
 
 import { getConversation, generateConversationTitle } from "./chat.service";
+import { readToolCalls } from "./chat.tools";
 
 import { startRun, finishRun } from "./chat.registry";
 
@@ -139,6 +140,9 @@ export async function streamChat(
       }
 
       const messageId = result.runId;
+      let first = result.messages.length;
+      while (first > 0 && result.messages[first - 1].role !== "user") first--;
+      const toolCalls = result.messages.slice(first).flatMap(readToolCalls);
       const partId = crypto.randomUUID();
 
       const citations = response.citations.map(({ id, index, title, urls }) => ({
@@ -213,6 +217,7 @@ export async function streamChat(
 
         metadata: {
           citations,
+          toolCalls,
         },
       });
 

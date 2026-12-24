@@ -10,6 +10,15 @@ import { chatApi } from "../api/chat.api";
 import { createChatTransport } from "../api/chat.transport";
 import type { ChatHistoryMessage, ChatMessage, Citation } from "../types/chat.types";
 
+function toolParts(calls: ChatHistoryMessage["toolCalls"]) {
+  return (calls ?? []).map(({ toolName, failed }, index) => ({
+    id: String(index),
+    type: "tool" as const,
+    toolName,
+    state: failed ? ("error" as const) : ("output-available" as const),
+  }));
+}
+
 export function useConsultation(userId: string) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
@@ -64,7 +73,7 @@ export function useConsultation(userId: string) {
     role: m.role,
     text: m.content,
     citations: m.citations,
-    parts: [],
+    parts: toolParts(m.toolCalls),
   }));
   for (const m of chat.messages) {
     if (m.role !== "assistant" && m.role !== "user") continue;
@@ -73,7 +82,7 @@ export function useConsultation(userId: string) {
       id: m.id,
       role: m.role,
       text,
-      parts: [],
+      parts: toolParts(m.metadata?.toolCalls as ChatHistoryMessage["toolCalls"]),
       citations: m.metadata?.citations as Citation[] | undefined,
     });
   }

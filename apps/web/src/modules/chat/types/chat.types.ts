@@ -90,6 +90,7 @@ export type Citation = {
 };
 
 export type ChatHistoryMessage = {
+  toolCalls?: { toolName: string; failed: boolean }[];
   id: string;
   role: "user" | "assistant";
   content: string;

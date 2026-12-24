@@ -549,6 +549,7 @@
   font-size: 12px;
 }
 .ac-tools {
+  overflow-wrap: anywhere;
   margin: 0 0 12px;
   font-size: 13px;
   color: var(--dim);
@@ -561,6 +562,13 @@
   border-left: 2px solid var(--edge);
   padding: 4px 12px;
   max-width: 340px;
+}
+.ac-tools code {
+  color: var(--green);
+  font-size: 12px;
+}
+.ac-tools > div > span:last-child {
+  flex: none;
 }
 .ac-tools[open] summary svg:last-child {
   transform: rotate(180deg);

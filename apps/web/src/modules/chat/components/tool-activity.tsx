@@ -3,7 +3,9 @@ import type { ChatMessagePart, ChatToolPart } from "../types/chat.types";
 const labels: Record<string, string> = {
   get_cat_profile: "Membaca profil kucing",
   search_diseases: "Mencari referensi kesehatan",
-  get_disease_details: "Memeriksa detail penyakit",
+  get_diseases: "Memeriksa detail penyakit",
+  list_cats: "Memuat daftar kucing",
+  web_search: "Menelusuri web",
   update_screening_context: "Memperbarui informasi gejala",
   assess_screening_context: "Menilai informasi",
   ask_questions: "Menyiapkan pertanyaan",
@@ -23,18 +25,27 @@ export function ToolActivity({ parts }: { parts: ReadonlyArray<ChatMessagePart> 
         ) : (
           <Check size={15} />
         )}
-        {running
-          ? (labels[running.toolName] ?? running.toolName)
-          : failed
-            ? "Ada aktivitas yang gagal"
-            : tools.length === 1
-              ? (labels[tools[0].toolName] ?? tools[0].toolName)
-              : tools.length + " aktivitas selesai"}
+        {running ? (
+          (labels[running.toolName] ?? running.toolName)
+        ) : (
+          <span>
+            {tools.length} panggilan tool ·{" "}
+            <code>{[...new Set(tools.map((t) => t.toolName))].join(", ")}</code>
+          </span>
+        )}
         <ChevronDown size={14} />
       </summary>
       {tools.map((t) => (
         <div key={t.id}>
-          {labels[t.toolName] ?? t.toolName}
+          <span>
+            {labels[t.toolName] && (
+              <>
+                {labels[t.toolName]}
+                <br />
+              </>
+            )}
+            <code>{t.toolName}</code>
+          </span>
           <span>
             {t.state === "error" ? "Gagal" : t.state === "running" ? "Berjalan" : "Selesai"}
           </span>

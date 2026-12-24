@@ -4,6 +4,7 @@ import { prisma } from "@anvia/db";
 import { createMemoryScopeKey } from "@anvia/core/memory";
 
 import { getConversation } from "./chat.service";
+import { readToolCalls } from "./chat.tools";
 
 import type { HistoryQueryInput } from "@anvia/shared";
 
@@ -172,6 +173,22 @@ export async function getMessageHistory(
     ]),
   );
 
+  const toolMessages = await prisma.agentMemoryMessage.findMany({
+    where: {
+      memorySessionId: memory.id,
+      role: "tool",
+      runId: { in: responses.map((response) => response.runId) },
+    },
+    orderBy: { position: "asc" },
+    select: { runId: true, message: true },
+  });
+  const toolsByRun = new Map<string, ReturnType<typeof readToolCalls>>();
+  for (const row of toolMessages) {
+    const calls = toolsByRun.get(row.runId) ?? [];
+    calls.push(...readToolCalls(row.message));
+    toolsByRun.set(row.runId, calls);
+  }
+
   const nextCursor = hasMore
     ? page.at(-1)?.position ?? null
     : null;
@@ -231,6 +248,7 @@ export async function getMessageHistory(
       role: "assistant",
       content,
       citations,
+      toolCalls: toolsByRun.get(message.runId) ?? [],
       createdAt: message.createdAt,
     });
   }
