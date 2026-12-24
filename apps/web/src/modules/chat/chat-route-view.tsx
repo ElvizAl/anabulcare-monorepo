@@ -1,3 +1,4 @@
+import { SessionLoader } from "@/shared/components/loading-dots";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -22,8 +23,7 @@ export function ChatRouteView() {
     await navigate({ to: "/" });
   }
 
-  if (currentUser.isPending)
-    return <main className="grid min-h-dvh place-items-center text-sm">Memeriksa sesi...</main>;
+  if (currentUser.isPending) return <SessionLoader />;
   if (currentUser.isError)
     return (
       <main className="grid min-h-dvh place-items-center text-sm">

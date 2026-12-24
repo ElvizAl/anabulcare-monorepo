@@ -1,3 +1,4 @@
+import { SessionLoader } from "@/shared/components/loading-dots";
 import { Cat, Plus } from "lucide-react";
 import "./cats.css";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,15 +18,15 @@ import { CatProfileDetails } from "../components/cat-profile-details";
 export function CatsPage() {
   const user = useCurrentUser();
 
+  if (user.isPending) return <SessionLoader />;
+
   if (user.data) {
     return <CatProfiles key={user.data.id} userId={user.data.id} />;
   }
 
   return (
     <main className="cats-page land-wrap">
-      {user.isPending ? (
-        <p role="status">Memeriksa sesi...</p>
-      ) : user.isError ? (
+      {user.isError ? (
         <div className="space-y-4">
           <p role="alert">Sesi tidak dapat diperiksa.</p>
           <Button variant="outline" onClick={() => void user.refetch()}>

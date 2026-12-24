@@ -1,3 +1,4 @@
+import { LoadingDots } from "@/shared/components/loading-dots";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -202,7 +203,13 @@ export function ChatSidebar({
         </button>
       )}
       <nav hidden={collapsed} aria-label="Riwayat chat">
-        {loading && <small>Memuat chat…</small>}
+        {loading && (
+          <div className="ac-skeleton" role="status" aria-label="Memuat chat">
+            {[78, 95, 62, 84, 71].map((width) => (
+              <i key={width} style={{ width: width + "%" }} />
+            ))}
+          </div>
+        )}
         {onRetry ? (
           <button onClick={onRetry}>Coba muat ulang</button>
         ) : (
@@ -311,7 +318,13 @@ export function ChatSidebar({
         ))}
         {more && (
           <button className="ac-more" disabled={loadingMore || disabled} onClick={onMore}>
-            {loadingMore ? "Memuat…" : moreError ? "Coba lagi" : "Muat chat lainnya"}
+            {loadingMore ? (
+              <LoadingDots label="Memuat chat lainnya" />
+            ) : moreError ? (
+              "Coba lagi"
+            ) : (
+              "Muat chat lainnya"
+            )}
           </button>
         )}
       </nav>

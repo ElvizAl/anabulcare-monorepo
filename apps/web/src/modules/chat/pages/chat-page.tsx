@@ -1,3 +1,4 @@
+import { LoadingDots } from "@/shared/components/loading-dots";
 import type { ChatAction } from "../types/chat.types";
 import { useLayoutEffect, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -320,7 +321,7 @@ export function ChatPage({
             <MessageCircle size={16} />
             Konsultasi umum
           </button>
-          {catsLoading && <small>Memuat profil…</small>}
+          {catsLoading && <LoadingDots label="Memuat profil" />}
           {onRetryCats && (
             <button type="button" onClick={onRetryCats}>
               Coba muat profil lagi
@@ -419,18 +420,20 @@ export function ChatPage({
               <div className="ac-width ac-log">
                 {history.hasNextPage && (
                   <button className="ac-more" disabled={history.isFetching || busy} onClick={older}>
-                    {history.isFetchingNextPage
-                      ? "Memuat…"
-                      : history.isFetchNextPageError
-                        ? "Coba muat lagi"
-                        : "Muat pesan sebelumnya"}
+                    {history.isFetchingNextPage ? (
+                      <LoadingDots label="Memuat pesan sebelumnya" />
+                    ) : history.isFetchNextPageError ? (
+                      "Coba muat lagi"
+                    ) : (
+                      "Muat pesan sebelumnya"
+                    )}
                   </button>
                 )}
                 {detail.isError && (
                   <button onClick={() => void detail.refetch()}>Coba muat detail chat lagi</button>
                 )}
                 {history.isPending ? (
-                  <p role="status">Memuat chat…</p>
+                  <LoadingDots label="Memuat chat" />
                 ) : history.isError && !history.data ? (
                   <button onClick={() => void history.refetch()}>
                     Chat gagal dimuat. Coba lagi
@@ -484,27 +487,7 @@ export function ChatPage({
                     </article>
                   );
                 })}
-                {busy && (
-                  <div role="status">
-                    <ToolActivity
-                      parts={[
-                        {
-                          id: "activity",
-                          type: "tool",
-                          toolName: activity || "Memproses pertanyaan",
-                          state: "running",
-                        },
-                      ]}
-                    />
-                  </div>
-                )}
-                {busy && (
-                  <div role="status" className="ac-dots" aria-label="Menyiapkan jawaban">
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                )}
+                {busy && <LoadingDots label={activity || "Menyiapkan jawaban"} />}
               </div>
             </div>
             <div className="ac-width ac-bottom">
