@@ -4,5 +4,6 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   envDir: "../..",
+  resolve: { tsconfigPaths: true, dedupe: ["react", "react-dom", "@base-ui/react"] },
   plugins: [react(), tailwindcss()],
 });
