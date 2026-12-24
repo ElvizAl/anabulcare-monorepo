@@ -3,7 +3,7 @@ import "./cats.css";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import type { CatProfile, CreateCatInput } from "@/modules/cats/schemas/cat-profile";
+import type { CatProfile, CreateCatInput } from "@anvia/shared";
 import { Button } from "@anvia/ui/components/button";
 import { useCurrentUser } from "@/modules/auth";
 import { catsApi } from "../api/cats.api";

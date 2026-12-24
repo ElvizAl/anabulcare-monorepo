@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@anvia/ui/components/button";
 import { CatForm } from "./cat-form";
 import type { CatInput } from "../schemas/cat.schema";
-import type { CatProfile } from "@/modules/cats/schemas/cat-profile";
+import type { CatProfile } from "@anvia/shared";
 
 type Props = {
   cat?: CatProfile;

@@ -1,5 +1,9 @@
 # Anvia Monorepo
 
+[Panduan autentikasi AnabulCare](docs/auth.md) — konfigurasi lokal, endpoint, sesi, dan pengujian.
+
+[Panduan Kucingku](docs/cats.md) - profil kucing, foto lokal, API, dan pengujian.
+
 Starter repo for **Devscale Indonesia — AI Product Engineering, Batch II**.
 
 It provides three workspace packages ready to wire together: an agent package (`packages/agents`), a backend API (`apps/api`), and a frontend web app (`apps/web`).

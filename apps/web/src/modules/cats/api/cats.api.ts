@@ -1,52 +1,42 @@
-import { demoOwner, onDemoReset } from "@/shared/lib/demo-account";
-import type { CatProfile, CreateCatInput, UpdateCatInput } from "../schemas/cat-profile";
+import type { CatList, CatProfile, CreateCatInput, UpdateCatInput } from "@anvia/shared";
+import { apiClient } from "@/shared/lib/api-client";
 
-let cats: CatProfile[] = [];
+type ApiSuccess<T> = { success: true; data: T };
+const catsPath = "/v1/cats";
 
-onDemoReset(() => {
-  cats = [];
-});
+async function list(page: number, signal: AbortSignal, limit?: number) {
+  const res = await apiClient.get<ApiSuccess<CatList>>(catsPath, {
+    params: { page, limit },
+    signal,
+  });
+  return res.data.data;
+}
 
 export const catsApi = {
-  async list(page: number, signal: AbortSignal) {
-    signal.throwIfAborted();
-    const limit = 10;
-    return {
-      items: cats.slice((page - 1) * limit, page * limit),
-      meta: { page, limit, total: cats.length, totalPages: Math.ceil(cats.length / limit) },
-    };
-  },
+  list,
+
   async listAll(signal: AbortSignal) {
-    signal.throwIfAborted();
-    return cats;
+    const cats = new Map<string, CatProfile>();
+    let totalPages = 1;
+    for (let page = 1; page <= totalPages; page++) {
+      const result = await list(page, signal, 100);
+      for (const cat of result.items) cats.set(cat.id, cat);
+      totalPages = result.meta.totalPages;
+    }
+    return [...cats.values()];
   },
+
   async create(input: CreateCatInput) {
-    const now = new Date().toISOString();
-    const cat: CatProfile = {
-      breed: null,
-      gender: "UNKNOWN",
-      birthDate: null,
-      weight: null,
-      isNeutered: null,
-      vaccinationStatus: "UNKNOWN",
-      medicalHistory: null,
-      ...input,
-      id: crypto.randomUUID(),
-      userId: demoOwner,
-      createdAt: now,
-      updatedAt: now,
-    };
-    cats = [cat, ...cats];
-    return cat;
+    const res = await apiClient.post<ApiSuccess<CatProfile>>(catsPath, input);
+    return res.data.data;
   },
+
   async update(id: string, input: UpdateCatInput) {
-    const current = cats.find((cat) => cat.id === id);
-    if (!current) throw new Error("Profil tidak ditemukan");
-    const updated = { ...current, ...input, updatedAt: new Date().toISOString() };
-    cats = cats.map((cat) => (cat.id === id ? updated : cat));
-    return updated;
+    const res = await apiClient.patch<ApiSuccess<CatProfile>>(`${catsPath}/${id}`, input);
+    return res.data.data;
   },
+
   async delete(id: string) {
-    cats = cats.filter((cat) => cat.id !== id);
+    await apiClient.delete(`${catsPath}/${id}`);
   },
 };

@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@anvia/ui/components/button";
-import type { CatProfile } from "@/modules/cats/schemas/cat-profile";
+import type { CatProfile } from "@anvia/shared";
 
 const genderLabels = { MALE: "Jantan", FEMALE: "Betina", UNKNOWN: "Belum diketahui" };
 const vaccinationLabels = {

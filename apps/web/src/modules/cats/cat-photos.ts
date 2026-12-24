@@ -26,7 +26,7 @@ function storageKey(userId: string, catId: string) {
 
 export function readCatPhoto(userId: string, catId: string) {
   try {
-    const photoId = sessionStorage.getItem(storageKey(userId, catId));
+    const photoId = localStorage.getItem(storageKey(userId, catId));
     return photoFiles.includes(photoId ?? "") ? photoId : null;
   } catch {
     return null;
@@ -36,8 +36,8 @@ export function readCatPhoto(userId: string, catId: string) {
 export function saveCatPhoto(userId: string, catId: string, photoId: string | null) {
   try {
     const key = storageKey(userId, catId);
-    if (photoId === null) sessionStorage.removeItem(key);
-    else sessionStorage.setItem(key, photoId);
+    if (photoId === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, photoId);
     return true;
   } catch {
     return false;

@@ -4,7 +4,7 @@ import {
   catWeightSchema,
   createCatSchema,
   vaccinationStatusSchema,
-} from "@/modules/cats/schemas/cat-profile";
+} from "@anvia/shared";
 import { z } from "zod";
 
 export const catSchema = z.object({

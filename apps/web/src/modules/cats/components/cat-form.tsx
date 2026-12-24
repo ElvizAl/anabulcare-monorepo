@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@anvia/ui/components/button";
 import { Input } from "@anvia/ui/components/input";
 import { Label } from "@anvia/ui/components/label";
-import { catProfileToday } from "@/modules/cats/schemas/cat-profile";
+import { catProfileToday } from "@anvia/shared";
 import { catSchema } from "../schemas/cat.schema";
 import type { CatInput } from "../schemas/cat.schema";
 

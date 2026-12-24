@@ -1,7 +1,7 @@
 import { Cat, Heart, PawPrint } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import type { CatProfile } from "@/modules/cats/schemas/cat-profile";
+import type { CatProfile } from "@anvia/shared";
 import { getCatPhotoUrl, readCatPhoto, saveCatPhoto } from "../cat-photos";
 import { CatPhotoPicker } from "./cat-photo-picker";
 
