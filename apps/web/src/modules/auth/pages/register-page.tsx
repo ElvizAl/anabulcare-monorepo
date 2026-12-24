@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/shared/lib/api-client";
 import { useRegisterMutation } from "../hooks/use-auth";
 import { registerSchema } from "../schemas/auth.schema";
 import type { RegisterInput } from "../schemas/auth.schema";
@@ -32,10 +33,10 @@ export function RegisterPage() {
         email: data.email,
         password: data.password,
       });
-      toast.success("Form valid. Silakan masuk ke demo.");
+      toast.success("Akun berhasil dibuat! Silakan masuk.");
       await navigate({ to: "/login" });
-    } catch {
-      toast.error("Gagal membuka demo.");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Gagal mendaftar. Silakan coba lagi."));
     }
   }
 
@@ -44,9 +45,7 @@ export function RegisterPage() {
   return (
     <>
       <h1>Buat akun</h1>
-      <p className="auth-sub">
-        Mode demo. Gunakan email dan kata sandi contoh. Tidak ada akun yang dibuat.
-      </p>
+      <p className="auth-sub">Daftar untuk menyimpan profil dan riwayat konsultasi kucingmu.</p>
       <form className="auth-register" onSubmit={handleSubmit(handlerRegisterUser)} noValidate>
         <AuthField
           field={register("name")}

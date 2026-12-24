@@ -4,6 +4,17 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   envDir: "../..",
-  resolve: { tsconfigPaths: true, dedupe: ["react", "react-dom", "@base-ui/react"] },
+  resolve: {
+    tsconfigPaths: true,
+  },
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ""),
+      },
+    },
+  },
 });

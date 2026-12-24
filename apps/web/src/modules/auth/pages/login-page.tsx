@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/shared/lib/api-client";
 import { useLoginMutation } from "../hooks/use-auth";
 import { loginSchema } from "../schemas/auth.schema";
 import type { LoginInput } from "../schemas/auth.schema";
@@ -23,10 +24,10 @@ export function LoginPage() {
   async function handlerLoginUser(data: LoginInput) {
     try {
       await loginMutation.mutateAsync(data);
-      toast.success("Demo dibuka.");
+      toast.success("Berhasil masuk!");
       await navigate({ to: "/chat", replace: true });
-    } catch {
-      toast.error("Gagal membuka demo.");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Gagal masuk. Periksa email dan kata sandi."));
     }
   }
 
@@ -35,9 +36,7 @@ export function LoginPage() {
   return (
     <>
       <h1>Selamat datang kembali</h1>
-      <p className="auth-sub">
-        Mode demo. Gunakan email dan kata sandi contoh. Tidak ada akun yang dibuat.
-      </p>
+      <p className="auth-sub">Masuk untuk melanjutkan konsultasi kucingmu.</p>
       <form onSubmit={handleSubmit(handlerLoginUser)} noValidate>
         <AuthField
           field={register("email")}

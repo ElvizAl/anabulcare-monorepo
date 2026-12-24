@@ -1,3 +1,4 @@
+import { onDemoReset } from "@/shared/lib/demo-account";
 import { catsApi } from "@/modules/cats";
 import type { ChatConversation, ChatInteractionRequest, ChatMessage } from "../types/chat.types";
 import type { PublicResultData, consultationResponseSchema } from "./consultation-response";
@@ -10,6 +11,11 @@ type History = {
 };
 const chats = new Map<string, ChatConversation>();
 const histories = new Map<string, History>();
+
+onDemoReset(() => {
+  chats.clear();
+  histories.clear();
+});
 
 export const chatApi = {
   async list(signal: AbortSignal) {

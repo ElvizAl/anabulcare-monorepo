@@ -1,6 +1,11 @@
+import { demoOwner, onDemoReset } from "@/shared/lib/demo-account";
 import type { CatProfile, CreateCatInput, UpdateCatInput } from "../schemas/cat-profile";
 
 let cats: CatProfile[] = [];
+
+onDemoReset(() => {
+  cats = [];
+});
 
 export const catsApi = {
   async list(page: number, signal: AbortSignal) {
@@ -27,7 +32,7 @@ export const catsApi = {
       medicalHistory: null,
       ...input,
       id: crypto.randomUUID(),
-      userId: "demo",
+      userId: demoOwner,
       createdAt: now,
       updatedAt: now,
     };

@@ -1,4 +1,4 @@
-export type { AuthUser } from "./hooks/use-auth";
+export type { AuthUser } from "./api/auth.api";
 export { authRouteTree } from "./auth.routes";
 export { AuthLayout } from "./components/auth-layout";
 export {
