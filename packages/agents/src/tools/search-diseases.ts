@@ -1,12 +1,10 @@
-import { createVectorSearchTool } from "@anvia/core/vector-store";
+import { createTool } from "@anvia/core";
+import { z } from "zod";
 
-import { anviaDenseEmbeddingModel, bm25VectorStore } from "../RAG/anvia-bm25-store";
-import type { DiseaseSummary } from "../RAG/schema";
+import { getAgentContext } from "../lib/context";
+import { searchDiseaseCandidates } from "../RAG/retrieval";
 
-export const searchDiseases = createVectorSearchTool<
-  DiseaseSummary,
-  Record<string, string | number | boolean | null>
->({
+export const searchDiseases = createTool({
   name: "search_diseases",
 
   description: `
@@ -18,7 +16,34 @@ export const searchDiseases = createVectorSearchTool<
     Use get_diseases to retrieve complete documents.
   `,
 
-  store: bm25VectorStore,
-  model: anviaDenseEmbeddingModel,
-  topK: 5,
+  inputSchema: z.object({
+    query: z.string().min(1).max(4000).describe(
+      "The user's original message without rewriting.",
+    ),
+  }),
+
+  handler: async ({ query }) => {
+    const context = getAgentContext();
+
+    context.signal.throwIfAborted();
+
+    if (query !== context.prompt) {
+      return {
+        error: "Use the original user message.",
+      };
+    }
+
+    context.onActivity?.(
+      "Mencari informasi penyakit",
+    );
+
+    const diseases =
+      await searchDiseaseCandidates(query);
+
+    for (const disease of diseases) {
+      context.diseaseIds.add(disease.id);
+    }
+
+    return diseases;
+  },
 });
