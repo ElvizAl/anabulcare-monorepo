@@ -1,6 +1,12 @@
 import type { EvalTraceRef } from "@anvia/core/evals";
 
-export type EvalGroup = "general" | "rag" | "boundary" | "memory";
+export type EvalGroup =
+  | "general"
+  | "rag"
+  | "rag-faithfulness"
+  | "rag-answer"
+  | "boundary"
+  | "memory";
 
 export type EvalTurn = {
   role: "user" | "assistant";

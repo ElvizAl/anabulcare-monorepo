@@ -21,16 +21,18 @@ export function createMetrics(
   model: CompletionModel,
 ): Record<EvalGroup, EvalMetric<string, EvalOutput, unknown>[]> {
   const generalJudge = { model, threshold, actual, retries: 2 };
+  const ragFaithfulness = faithfulness({
+    model,
+    threshold,
+    actual,
+    retrievalContext: ({ output }) => output.retrievalContext,
+  });
+  const ragAnswerRelevancy = answerRelevancy({ model, threshold, actual });
+
   return {
-    rag: [
-      faithfulness({
-        model,
-        threshold,
-        actual,
-        retrievalContext: ({ output }) => output.retrievalContext,
-      }),
-      answerRelevancy({ model, threshold, actual }),
-    ],
+    rag: [ragFaithfulness, ragAnswerRelevancy],
+    "rag-faithfulness": [ragFaithfulness],
+    "rag-answer": [ragAnswerRelevancy],
 
     general: [
       answerRelevancy(generalJudge),

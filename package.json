@@ -13,6 +13,8 @@
     "eval": "pnpm --filter @anvia/agents run eval",
     "eval:general": "pnpm --filter @anvia/agents run eval:general",
     "eval:rag": "pnpm --filter @anvia/agents run eval:rag",
+    "eval:rag:faithfulness": "pnpm --filter @anvia/agents run eval:rag:faithfulness",
+    "eval:rag:answer": "pnpm --filter @anvia/agents run eval:rag:answer",
     "eval:boundary": "pnpm --filter @anvia/agents run eval:boundary",
     "eval:memory": "pnpm --filter @anvia/agents run eval:memory",
     "eval:all": "pnpm --filter @anvia/agents run eval:all",

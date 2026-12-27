@@ -10,25 +10,38 @@ import type { EvalGroup, EvalOutput } from "./types";
 
 try {
   const metrics = createMetrics(judgeModel);
-  const groups: EvalGroup[] = ["general", "rag", "boundary", "memory"];
+  const groups: EvalGroup[] = [
+    "general",
+    "rag",
+    "rag-faithfulness",
+    "rag-answer",
+    "boundary",
+    "memory",
+  ];
   const [requested = "general", ...argv] = process.argv.slice(2);
   const selected = groups.filter((group) => requested === "all" || requested === group);
-  if (!selected.length) throw new Error("Choose general, rag, boundary, memory or all");
+  if (!selected.length) {
+    throw new Error("Choose general, rag, rag-faithfulness, rag-answer, boundary, memory or all");
+  }
 
   await evalMemory.validate();
 
   for (const group of selected) {
+    const datasetGroup = group.startsWith("rag-") ? "rag" : group;
     const file = new URL(
-      group === "rag" ? "./datasets/rag.json" : "./datasets/general.json",
+      datasetGroup === "rag" ? "./datasets/rag.json" : "./datasets/general.json",
       import.meta.url,
     );
     const dataset = await loadEvalCases<string>(fileURLToPath(file));
-    const cases = dataset.filter((item) => item.metadata?.group === group);
+    const cases = dataset.filter((item) => item.metadata?.group === datasetGroup);
     if (!cases.length) throw new Error("No cases for " + group);
 
     await runEvalCli<string, EvalOutput>({
       name: `anabulcare-${group}`,
-      run: { datasetName: `general-${group}`, datasetVersion: group === "general" ? "2" : "1" },
+      run: {
+        datasetName: `general-${datasetGroup}`,
+        datasetVersion: datasetGroup === "general" ? "2" : "1",
+      },
       cases,
       target: evaluateGeneralAgent,
       metrics: metrics[group],
