@@ -14,6 +14,8 @@ const provider = tavily({
 });
 
 export const webSearch = createWebSearch({
+  // General uses [[W1]] citations. The toolkit default asks for raw URLs.
+  instructions: false,
   maxResults: 5,
   maxResultsLimit: 5,
 

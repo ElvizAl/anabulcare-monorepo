@@ -21,7 +21,9 @@ Usulan lokasi di `packages/agents/src/`. Pertahankan kapitalisasi folder `RAG` a
 
 | File | Tanggung jawab |
 |---|---|
-| `agents/general.ts` | Merakit agent, instructions, lima tool, memory, dan guardrails. |
+| `agents/create-general-agent.ts` | Factory bersama untuk model, instruksi, guardrails, batas eksekusi dan compaction. |
+| `agents/general.ts` | Memilih Prisma aplikasi dan lima tool untuk chat pengguna. |
+| `evals/agents.ts` | Memilih Prisma eval dan Lens. Semua grup memakai tool penyakit. Hanya General yang juga memakai tool kucing. |
 | `instructions/general.ts` | Delapan bagian prompt dalam satu file. |
 | `lib/model.ts` | Mengekspor model bersama. Konfigurasi judge dimuat hanya oleh proses evaluasi. |
 | `lib/memory.ts`, `lib/compaction.ts` | Store Prisma dan peringkas Anvia. |
@@ -33,14 +35,10 @@ Usulan lokasi di `packages/agents/src/`. Pertahankan kapitalisasi folder `RAG` a
 | `guardrails/general.ts` | Kebijakan input dan output Anvia. |
 | `citations.ts` | Validasi marker dan pemetaan kartu sumber per eksekusi. |
 
-Gunakan fungsi kecil, named export dan instance bersama. Import langsung sesuai kebutuhan. Contoh di bawah menunjukkan pola import, bukan satu file agent lengkap.
-
-```ts
-import { model } from "../lib/model";
-import { memoryStore } from "../lib/memory";
-import { compactor } from "../lib/compaction";
-import { generalInstructions } from "../instructions/general";
-```
+Ubah prompt di `instructions/general.ts` dan pengaturan bersama di `createGeneralAgent()`.
+Jalankan `pnpm eval:general` untuk menguji perubahan, lalu deploy ulang API agar chat pengguna memakai versi baru.
+Gunakan percakapan baru jika ingin membandingkan respons tanpa pengaruh riwayat lama.
+Pencarian web hanya tersedia di aplikasi. Pemanggilan `lens.flush()` mengirim data observabilitas yang tertunda dan tidak menghapus memori Prisma.
 
 Gunakan loop agent bawaan Anvia. Tidak perlu router, classifier intent berbasis regex, atau class pembungkus per tool. Simpan identitas pengguna, daftar sumber dan sinyal pembatalan di konteks eksekusi masing-masing. Jangan menaruhnya dalam variabel global yang dibagi antar-request.
 
