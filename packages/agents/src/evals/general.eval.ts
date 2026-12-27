@@ -3,11 +3,13 @@ import { loadEvalCases, runEvalCli } from "@anvia/core/evals";
 import { evalPrisma } from "@anvia/db/eval";
 import { lens } from "../lib/lens";
 import { evalMemory } from "./agents";
-import { metrics } from "./metrics";
+import { judgeModel } from "./judge";
+import { createMetrics } from "./metrics";
 import { evaluateGeneralAgent } from "./target";
 import type { EvalGroup, EvalOutput } from "./types";
 
 try {
+  const metrics = createMetrics(judgeModel);
   const groups: EvalGroup[] = ["general", "rag", "boundary", "memory"];
   const [requested = "general", ...argv] = process.argv.slice(2);
   const selected = groups.filter((group) => requested === "all" || requested === group);

@@ -7,8 +7,9 @@ export const getCatProfile = createTool({
   name: "get_cat_profile",
 
   description: `
-    Retrieve a cat profile belonging to the authenticated user.
-    Use this information to personalize relevant answers.
+    Read stored details such as breed, weight or birth date for a cat
+    identified by list_cats. Call only when a stored detail is needed.
+    The name and current selection are already available from list_cats.
   `,
 
   inputSchema: z.object({

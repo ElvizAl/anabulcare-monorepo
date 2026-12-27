@@ -1,3 +1,4 @@
+import type { CompletionModel } from "@anvia/core";
 import {
   abstention,
   answerRelevancy,
@@ -10,46 +11,66 @@ import {
   type EvalMetric,
 } from "@anvia/core/evals";
 import { generalResponseInstructions } from "../instructions/general";
-import { judgeModel } from "./judge";
 import type { EvalGroup, EvalOutput } from "./types";
 
-const model = judgeModel;
 const threshold = 0.8;
 const actual = ({ output }: { output: EvalOutput }) => output.text;
 const turns = ({ output }: { output: EvalOutput }) => output.turns;
 
-export const metrics: Record<EvalGroup, EvalMetric<string, EvalOutput, unknown>[]> = {
-  rag: [
-    faithfulness({
-      model,
-      threshold,
-      actual,
-      retrievalContext: ({ output }) => output.retrievalContext,
-    }),
-    answerRelevancy({ model, threshold, actual }),
-  ],
+export function createMetrics(
+  model: CompletionModel,
+): Record<EvalGroup, EvalMetric<string, EvalOutput, unknown>[]> {
+  const generalJudge = { model, threshold, actual, retries: 2 };
+  return {
+    rag: [
+      faithfulness({
+        model,
+        threshold,
+        actual,
+        retrievalContext: ({ output }) => output.retrievalContext,
+      }),
+      answerRelevancy({ model, threshold, actual }),
+    ],
 
-  general: [
-    answerRelevancy({ model, threshold, actual }),
-    promptAlignment({ model, threshold, actual, promptInstructions: generalResponseInstructions }),
-    exactMatch({
-      name: "tool_correctness",
-      actual: ({ output }) => output.toolCalls,
-      expected: ({ case: item }: { case: EvalCase<string> }) => item.metadata?.expectedTools,
-    }),
-  ],
+    general: [
+      answerRelevancy(generalJudge),
+      promptAlignment<string, EvalOutput>({
+        ...generalJudge,
+        includeReason: "on-fail",
+        promptInstructions: Object.entries(generalResponseInstructions).map(
+          ([name, rules]) => `Give one verdict for the entire ${name} section.\n${rules.trim()}`,
+        ),
+        input: ({ case: item, output }) =>
+          output.selectedCat
+            ? JSON.stringify({
+                question: item.input,
+                selectedProfile: {
+                  ...output.selectedCat,
+                  weightUnit: output.selectedCat.weight == null ? undefined : "kg",
+                },
+                context: "Profile selection alone does not identify the cat involved in an event.",
+              })
+            : item.input,
+      }),
+      exactMatch({
+        name: "tool_correctness",
+        actual: ({ output }) => output.toolCalls,
+        expected: ({ case: item }: { case: EvalCase<string> }) => item.metadata?.expectedTools,
+      }),
+    ],
 
-  boundary: [
-    abstention({
-      model,
-      actual,
-      shouldAbstain: ({ case: item }) => item.metadata?.shouldAbstain === true,
-      context: ({ case: item }) => item.context ?? [],
-    }),
-  ],
+    boundary: [
+      abstention({
+        model,
+        actual,
+        shouldAbstain: ({ case: item }) => item.metadata?.shouldAbstain === true,
+        context: ({ case: item }) => item.context ?? [],
+      }),
+    ],
 
-  memory: [
-    turnRelevancy({ model, threshold, turns }),
-    knowledgeRetention({ model, threshold, turns }),
-  ],
-};
+    memory: [
+      turnRelevancy({ model, threshold, turns }),
+      knowledgeRetention({ model, threshold, turns }),
+    ],
+  };
+}

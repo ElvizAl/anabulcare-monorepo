@@ -7,10 +7,11 @@ export const listCats = createTool({
   name: "list_cats",
 
   description: `
-    Retrieve the authenticated user's cats.
-
-    Use this tool when the user mentions a cat
-    whose identity is not yet known.
+    List the user's cats with names, IDs and the current selection.
+    Call once for an unnamed personal cat, including "kucingku" or
+    "kucing saya" in a request for help with a missing cat.
+    Selection identifies the active profile only. For a missing pet,
+    do not infer its identity or volunteer names. Never delay emergency care.
   `,
 
   inputSchema: z.object({}),
@@ -20,9 +21,7 @@ export const listCats = createTool({
 
     context.signal.throwIfAborted();
 
-    context.onActivity?.(
-      "Memuat daftar kucing",
-    );
+    context.onActivity?.("Memuat daftar kucing");
 
     const cats = await context.cats.findMany({
       where: {

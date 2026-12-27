@@ -12,5 +12,6 @@ export type EvalOutput = {
   text: string;
   retrievalContext: string[];
   toolCalls: string[];
+  selectedCat?: { name: string; breed?: string | null; weight?: number | null };
   turns: EvalTurn[];
 };

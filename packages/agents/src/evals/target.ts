@@ -14,11 +14,12 @@ export const evaluateGeneralAgent: EvalTarget<string, EvalOutput> = async (
   const general = testCase.metadata?.group === "general";
   const evalUserId = process.env.EVAL_USER_ID?.trim() || "eval-user";
   const userId = general ? `${evalUserId}:general` : evalUserId;
-  const selectedCatId = general ? await prepareEvalCats(userId) : undefined;
+  const selectedCatId = general ? await prepareEvalCats(userId, evalPrisma) : undefined;
   const sessionId = randomUUID();
   const signal = context?.signal ?? AbortSignal.timeout(180_000);
   const turns: EvalTurn[] = [];
   const toolCalls: string[] = [];
+  let selectedCat: EvalOutput["selectedCat"];
   const retrievalContext: string[] = [];
   const previous = testCase.metadata?.previousMessages ?? [];
   if (!Array.isArray(previous) || !previous.every((value) => typeof value === "string")) {
@@ -50,7 +51,11 @@ export const evaluateGeneralAgent: EvalTarget<string, EvalOutput> = async (
       () => target(prompt, testCase, { ...context, signal }),
     );
     text = response.output;
-    if (selectedCatId) toolCalls.push(...readGeneralTools(response.messages, selectedCatId));
+    if (selectedCatId) {
+      const evidence = readGeneralTools(response.messages, selectedCatId);
+      toolCalls.push(...evidence.toolCalls);
+      selectedCat = evidence.selectedCat;
+    }
     // Score the final answer against the trace that produced it.
     trace = response.trace?.traceId
       ? { ...response.trace, traceId: response.trace.traceId }
@@ -61,5 +66,12 @@ export const evaluateGeneralAgent: EvalTarget<string, EvalOutput> = async (
   if (testCase.metadata?.group === "rag" && !retrievalContext.length) {
     throw new Error("Agent did not retrieve disease documents");
   }
-  return { text, trace, turns, toolCalls, retrievalContext: [...new Set(retrievalContext)] };
+  return {
+    text,
+    trace,
+    turns,
+    toolCalls,
+    selectedCat,
+    retrievalContext: [...new Set(retrievalContext)],
+  };
 };

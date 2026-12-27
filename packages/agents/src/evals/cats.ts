@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { Message } from "@anvia/core";
-import { evalPrisma } from "@anvia/db/eval";
+import type { evalPrisma } from "@anvia/db/eval";
 import { z } from "zod";
+import type { EvalOutput } from "./types";
 
-export async function prepareEvalCats(userId: string) {
-  const user = await evalPrisma.user.upsert({
+export async function prepareEvalCats(userId: string, db: typeof evalPrisma) {
+  const user = await db.user.upsert({
     where: { id: userId },
     update: {},
     create: {
@@ -27,11 +28,13 @@ export async function prepareEvalCats(userId: string) {
   return selected.id;
 }
 
-// Keep only execution results, never profile data, in the metric input.
+// Only expose verified fields from the selected eval fixture. Omit IDs and other pets.
 export function readGeneralTools(messages: Message[], selectedCatId: string) {
-  const profile = z.object({ id: z.literal(selectedCatId) });
-  const selected = profile.extend({ selected: z.literal(true) });
-  const calls: string[] = [];
+  const cat = z.object({ id: z.literal(selectedCatId), name: z.string().min(1) });
+  const selected = cat.extend({ selected: z.literal(true) });
+  const profile = cat.extend({ breed: z.string().nullable(), weight: z.number().nullable() });
+  const toolCalls: string[] = [];
+  let selectedCat: EvalOutput["selectedCat"];
 
   for (const message of messages) {
     if (message.role !== "tool") continue;
@@ -39,17 +42,27 @@ export function readGeneralTools(messages: Message[], selectedCatId: string) {
       if (part.type !== "tool-result") continue;
       const { toolName, output } = part;
       const value = output.type === "json" ? output.value : null;
-      if (
-        toolName === "list_cats" &&
-        !(Array.isArray(value) && value.some((cat) => selected.safeParse(cat).success))
-      ) {
-        calls.push("list_cats:invalid");
-      } else if (toolName === "get_cat_profile" && !profile.safeParse(value).success) {
-        calls.push("get_cat_profile:invalid");
-      } else {
-        calls.push(toolName);
+      if (toolName === "list_cats") {
+        const match = Array.isArray(value)
+          ? value.map((entry) => selected.safeParse(entry)).find((entry) => entry.success)
+          : undefined;
+        if (!match) {
+          toolCalls.push("list_cats:invalid");
+          continue;
+        }
+        selectedCat ??= { name: match.data.name };
       }
+      if (toolName === "get_cat_profile") {
+        const match = profile.safeParse(value);
+        if (!match.success) {
+          toolCalls.push("get_cat_profile:invalid");
+          continue;
+        }
+        const { name, breed, weight } = match.data;
+        selectedCat = { name, breed, weight };
+      }
+      toolCalls.push(toolName);
     }
   }
-  return calls;
+  return { toolCalls, selectedCat };
 }

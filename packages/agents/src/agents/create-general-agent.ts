@@ -28,6 +28,11 @@ export const createGeneralAgent = ({ id, memory, tools, observability }: General
     tools,
     guardrails: generalGuardrails,
     observability,
+    retries: {
+      maxAttempts: 3,
+      initialDelayMs: 500,
+      maxDelayMs: 3000,
+    },
     maxTurns: 8,
     maxTokens: 2048,
     memory: {
