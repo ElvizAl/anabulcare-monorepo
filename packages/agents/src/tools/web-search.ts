@@ -4,9 +4,10 @@ import {
 } from "@anvia/extensions/tools/web-search";
 
 import { getAgentContext } from "../lib/context";
+import { env } from "@anvia/env";
 
 const provider = tavily({
-  apiKey: process.env.TAVILY_API_KEY!,
+  apiKey: env.TAVILY_API_KEY,
   searchDepth: "basic",
   topic: "general",
   includeAnswer: false,

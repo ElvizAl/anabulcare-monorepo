@@ -1,0 +1,16 @@
+import type { EvalTraceRef } from "@anvia/core/evals";
+
+export type EvalGroup = "general" | "rag" | "boundary" | "memory";
+
+export type EvalTurn = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+export type EvalOutput = {
+  trace?: EvalTraceRef;
+  text: string;
+  retrievalContext: string[];
+  toolCalls: string[];
+  turns: EvalTurn[];
+};

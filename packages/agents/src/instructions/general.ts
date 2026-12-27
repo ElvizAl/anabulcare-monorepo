@@ -169,6 +169,14 @@ const response = `
 - Never expose private reasoning or internal tool arguments.
 `;
 
+// The text judge sees the answer. Tool execution is scored from the agent's messages.
+export const generalResponseInstructions = [
+  [identity, scope].join("\n\n"),
+  personality,
+  safety,
+  response,
+];
+
 export const generalInstructions = [
   identity,
   personality,

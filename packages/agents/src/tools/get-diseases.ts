@@ -2,6 +2,7 @@ import { createTool } from "@anvia/core";
 import { z } from "zod";
 
 import { getAgentContext } from "../lib/context";
+import { buildDocumentText } from "../RAG/document";
 import { getDiseasesByIds } from "../RAG/retrieval";
 
 export const getDiseases = createTool({
@@ -44,6 +45,10 @@ export const getDiseases = createTool({
     );
 
     const diseases = await getDiseasesByIds(ids);
+
+    context.retrievalContext?.push(
+      ...diseases.map(buildDocumentText),
+    );
 
     return diseases.map((disease) => {
       const id = `D${disease.id}`;

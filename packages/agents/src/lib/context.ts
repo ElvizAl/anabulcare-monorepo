@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import type { prisma } from "@anvia/db";
 
 export type AgentSource = {
   id: string;
@@ -7,8 +8,9 @@ export type AgentSource = {
 };
 
 export type AgentContext = {
-  selectedCatId?: string | null;
   userId: string;
+  cats: Pick<typeof prisma.cat, "findMany" | "findFirst">;
+  selectedCatId?: string | null;
   sessionId: string;
   prompt: string;
   signal: AbortSignal;
@@ -17,6 +19,8 @@ export type AgentContext = {
   sources: Map<string, AgentSource>;
 
   webIndex: number;
+
+  retrievalContext?: string[];
 
   onActivity?: (message: string) => void;
 

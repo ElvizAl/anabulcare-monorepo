@@ -1,5 +1,4 @@
 import { createTool } from "@anvia/core";
-import { prisma } from "@anvia/db";
 import { z } from "zod";
 
 import { getAgentContext } from "../lib/context";
@@ -23,7 +22,7 @@ export const getCatProfile = createTool({
 
     context.onActivity?.("Membaca profil kucing");
 
-    const cat = await prisma.cat.findFirst({
+    const cat = await context.cats.findFirst({
       where: {
         id: catId,
         userId: context.userId,

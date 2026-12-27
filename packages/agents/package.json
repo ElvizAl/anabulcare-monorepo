@@ -10,6 +10,12 @@
   },
   "scripts": {
     "ingest": "dotenv -e ../../.env -- tsx scripts/ingest.ts",
+    "eval": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts",
+    "eval:general": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts general",
+    "eval:rag": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts rag",
+    "eval:boundary": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts boundary",
+    "eval:memory": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts memory",
+    "eval:all": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts all",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

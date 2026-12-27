@@ -60,6 +60,7 @@ export async function streamChat(
 
   const context: AgentContext = {
     userId,
+    cats: prisma.cat,
     selectedCatId: conversation.catId,
     sessionId: conversationId,
     prompt: message,

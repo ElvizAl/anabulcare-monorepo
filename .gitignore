@@ -1,5 +1,7 @@
 node_modules
 dist
 .env
+.env.eval
+packages/agents/eval-results/
 .DS_Store
 packages/db/src/generated

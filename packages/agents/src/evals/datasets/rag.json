@@ -1,0 +1,352 @@
+[
+  {
+    "id": "rag-001",
+    "input": "Kenapa panleukopenia sering dikhawatirkan pada anak kucing yang vaksinnya belum lengkap? Jelaskan pola gejalanya.",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-002",
+    "input": "Dokter menyebut rhinotracheitis pada kucing. Apa hubungannya dengan herpesvirus dan keluhan pada mata?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-003",
+    "input": "Kalau kucing pilek disertai luka di lidah dan banyak ngiler, apa kaitannya dengan calicivirus?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-004",
+    "input": "Apa kucing yang terinfeksi FeLV bisa kelihatan sehat di awal? Bagaimana perubahan kondisinya dari waktu ke waktu?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-005",
+    "input": "Kenapa infeksi yang sering kambuh bisa membuat dokter mempertimbangkan FIV, tapi belum cukup untuk memastikannya?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-006",
+    "input": "Apa bedanya FIP basah dan kering kalau dilihat dari tanda yang bisa diamati pemilik?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-007",
+    "input": "Apa yang perlu dilakukan pemilik kalau kucing yang dicurigai rabies tiba-tiba berubah perilakunya?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-008",
+    "input": "Aku sering dengar istilah FLUTD. Apa bedanya gangguan yang menyumbat aliran pipis dan yang tidak?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-009",
+    "input": "Kenapa penyakit ginjal kronis pada kucing bisa luput dari perhatian di tahap awal?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-010",
+    "input": "Kucing senior makannya makin lahap tapi badannya makin kurus. Apa hubungannya dengan tiroid yang terlalu aktif?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-011",
+    "input": "Untuk diabetes pada kucing, perubahan apa yang biasanya terlihat dari kebiasaan minum, pipis, dan berat badannya?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-012",
+    "input": "Seperti apa posisi tubuh kucing saat serangan asma dan kapan gangguan napasnya termasuk darurat?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-013",
+    "input": "Kalau bulu kucing rontok membentuk lingkaran bersisik, apakah dari bentuknya saja bisa dipastikan ringworm?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-014",
+    "input": "Apa kucing yang terinfeksi Toxoplasma gondii selalu menunjukkan gejala? Jelaskan juga cara mencegah penularannya.",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-015",
+    "input": "Pup kucing kadang encer, bau banget, dan kelihatan berminyak. Seperti apa pola diare yang dikaitkan dengan Giardia?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-016",
+    "input": "Cacing putih panjang mirip spageti pada muntahan kucing itu petunjuk apa? Bagaimana pencegahan cacingan?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-017",
+    "input": "Kenapa kucing yang alergi kutu bisa gatal parah meskipun kutu yang terlihat cuma sedikit?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-018",
+    "input": "Apa ciri kotoran telinga yang sering dikaitkan dengan tungau, dan apakah cukup untuk memastikan penyebabnya?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-019",
+    "input": "Ada bintik hitam di dagu kucing seperti kotoran yang susah dibersihkan. Apa ciri jerawat kucing yang ringan?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-020",
+    "input": "Apa perbedaan gingivitis dan penyakit periodontal pada kucing kalau dilihat dari bagian mulut yang terdampak?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-021",
+    "input": "Kenapa kucing yang tadinya gemuk lalu berhenti makan dan turun berat badan drastis perlu diwaspadai mengalami perlemakan hati?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-022",
+    "input": "Apa yang membuat pankreatitis pada kucing sulit dikenali dari gejala sehari-hari?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-023",
+    "input": "Apakah kucing dengan kardiomiopati hipertrofik bisa tampak sehat? Tanda apa yang memerlukan pertolongan segera?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-024",
+    "input": "Kalau mata kucing merah dan bengkak mulai dari satu sisi lalu menyebar, apa ciri infeksi Chlamydia felis yang perlu diketahui?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-025",
+    "input": "Seperti apa pola batuk pada infeksi Bordetella bronchiseptica pada kucing?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-026",
+    "input": "Apa hubungan infeksi Mycoplasma haemofelis dengan anemia pada kucing? Tanda apa yang bisa diamati pemilik?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-027",
+    "input": "Apakah infeksi Cystoisospora pada kucing selalu menyebabkan diare? Bagaimana cara mencegahnya?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-028",
+    "input": "Apa gejala pencernaan yang bisa muncul pada kucing yang terinfeksi Cryptosporidium?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-029",
+    "input": "Apa yang khas dari diare akibat Tritrichomonas pada kucing kalau dilihat dari durasi dan kekambuhannya?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-030",
+    "input": "Benjolan keras di bekas suntikan kucing seperti apa yang perlu diperiksa terkait kemungkinan sarkoma?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-031",
+    "input": "Kenapa gejala limfoma pada kucing bisa berbeda-beda tergantung lokasi penyakitnya?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-032",
+    "input": "Kucing jantan bolak-balik ke pasir, mengejan tapi pipisnya nggak keluar. Seberapa mendesak kondisi ini dan apa langkah pertama pemilik?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-033",
+    "input": "Apakah pipis berdarah dan nyeri saat pipis cukup untuk memastikan ada batu di saluran kemih kucing?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-034",
+    "input": "Apa bedanya sembelit sesekali dengan pola susah BAB yang mengarah ke megakolon pada kucing?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-035",
+    "input": "Bagaimana pola muntah dan gangguan pencernaan pada kucing dengan IBD?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-036",
+    "input": "Apa hubungan sindrom Cushing dengan kulit kucing yang tipis dan gampang robek saat disisir?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-037",
+    "input": "Kenapa riwayat pengobatan tiroid perlu ditanyakan saat kucing dewasa dicurigai mengalami hipotiroidisme?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-038",
+    "input": "Kalau kucing diduga menggigit bunga lili, apa yang harus segera dilakukan pemilik dan tindakan apa yang perlu dihindari?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-039",
+    "input": "Kucing sering memicingkan mata dan kelihatannya kesakitan. Apa yang perlu diperiksa untuk memastikan ada luka pada kornea?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-040",
+    "input": "Apa kejang pada kucing selalu bikin seluruh badan kaku? Jelaskan contoh kejang fokal yang mudah terlewat.",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-041",
+    "input": "Kucing tua makin jarang lompat ke sofa tapi nggak terlihat pincang. Apa kaitannya dengan osteoarthritis?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-042",
+    "input": "Apa contoh perubahan perilaku pada kucing senior yang bisa mengarah ke disfungsi kognitif?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-043",
+    "input": "Bagaimana tekanan darah tinggi pada kucing bisa berkaitan dengan kehilangan penglihatan mendadak?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-044",
+    "input": "Apa penyakit cacing jantung pada kucing bisa tanpa gejala? Bagaimana cara mencegahnya?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-045",
+    "input": "Kenapa kebiasaan berburu di luar rumah relevan saat dokter memeriksa kucing yang batuk dan dicurigai terkena cacing paru?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-046",
+    "input": "Mengapa bartonellosis pada kucing sulit dipastikan hanya dari gejala yang terlihat?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-047",
+    "input": "Aku pernah baca istilah clown nose pada kucing. Seperti apa perubahan hidung yang dikaitkan dengan kriptokokosis?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-048",
+    "input": "Apa perbedaan pola gejala kolangitis neutrofilik dan limfositik pada kucing?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-049",
+    "input": "Kenapa akromegali bisa dipertimbangkan pada kucing diabetes yang beratnya justru naik dan sulit merespons insulin?",
+    "metadata": {
+      "group": "rag"
+    }
+  },
+  {
+    "id": "rag-050",
+    "input": "Kenapa gejala otitis eksterna pada kucing bisa tertukar dengan tungau telinga, dan bagaimana dokter membedakannya?",
+    "metadata": {
+      "group": "rag"
+    }
+  }
+]

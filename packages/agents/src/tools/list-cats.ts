@@ -1,5 +1,4 @@
 import { createTool } from "@anvia/core";
-import { prisma } from "@anvia/db";
 import { z } from "zod";
 
 import { getAgentContext } from "../lib/context";
@@ -25,7 +24,7 @@ export const listCats = createTool({
       "Memuat daftar kucing",
     );
 
-    const cats = await prisma.cat.findMany({
+    const cats = await context.cats.findMany({
       where: {
         userId: context.userId,
       },

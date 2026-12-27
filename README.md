@@ -24,6 +24,41 @@ It provides three workspace packages ready to wire together: an agent package (`
 | `packages/ui`     | shadcn/ui (`@base-ui/react`, Neutral, Tailwind v4) |
 | Code quality      | TypeScript, oxlint, oxfmt                          |
 
+## Database untuk evaluasi agent
+
+Semua grup eval memakai Prisma Memory di PostgreSQL khusus. Service
+`postgres-eval` memakai port lokal `5433` dan volume `postgres_eval_data`.
+Database aplikasi tetap memakai port `5432`.
+
+Siapkan `.env.eval` dari konfigurasi aplikasi jika file itu belum ada.
+Pertahankan `DATABASE_URL` sebagai pembanding dan tambahkan koneksi lokal ini.
+
+```dotenv
+EVAL_DATABASE_URL=postgresql://eval:eval@127.0.0.1:5433/anvia_eval
+```
+
+Jalankan dari root setelah mengisi konfigurasi model, judge, dan Lens di `.env.eval`.
+
+```sh
+docker compose up -d --wait postgres-eval
+pnpm db:eval:deploy
+pnpm eval:memory
+```
+
+`db:eval:deploy` menerapkan migrasi yang sama dengan aplikasi ke database eval.
+Jalankan lagi saat ada migrasi baru. Setiap kasus mendapat sesi baru, sedangkan
+semua pesan dalam satu kasus berbagi sesi. Riwayat tersimpan di volume setelah eval selesai.
+
+Jalankan `pnpm eval:general` untuk menguji jawaban dan penggunaan tool profil.
+Saat pertama kali dijalankan, General membuat akun uji dengan akhiran `:general`
+dan dua kucing di database eval. Bolu dipilih untuk percakapan, sedangkan Mochi
+dipakai untuk menguji apakah agent mengambil profil yang benar.
+
+Pada dataset General, isi `metadata.expectedTools` sesuai urutan tool yang diharapkan.
+Gunakan `[]` jika agent seharusnya menjawab langsung. Metrik `tool_correctness`
+memeriksa hasil eksekusi dan ID kucing terpilih. Metrik `prompt_alignment`
+menilai isi dan gaya jawaban secara terpisah.
+
 ## Project structure
 
 ```
