@@ -13,6 +13,8 @@
     "eval": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts",
     "eval:general": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts general",
     "eval:rag": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts rag",
+    "eval:rag:faithfulness": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts rag-faithfulness",
+    "eval:rag:answer": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts rag-answer",
     "eval:boundary": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts boundary",
     "eval:memory": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts memory",
     "eval:all": "dotenv -e ../../.env.eval -- tsx src/evals/general.eval.ts all",

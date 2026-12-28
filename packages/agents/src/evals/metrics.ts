@@ -22,15 +22,15 @@ export function createMetrics(
 ): Record<EvalGroup, EvalMetric<string, EvalOutput, unknown>[]> {
   const generalJudge = { model, threshold, actual, retries: 2 };
   return {
-    rag: [
+    "rag-faithfulness": [
       faithfulness({
         model,
         threshold,
         actual,
         retrievalContext: ({ output }) => output.retrievalContext,
       }),
-      answerRelevancy({ model, threshold, actual }),
     ],
+    "rag-answer": [answerRelevancy({ model, threshold, actual })],
 
     general: [
       answerRelevancy(generalJudge),

@@ -1,0 +1,452 @@
+[
+  {
+    "id": "rag-faithfulness-001",
+    "input": "Untuk vaksin panleukopenia jenis MLV, kelompok kucing mana yang perlu dikecualikan berdasarkan usia dan kondisi reproduksi?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 1,
+      "section": "warnings"
+    }
+  },
+  {
+    "id": "rag-faithfulness-002",
+    "input": "Setelah gejala herpesvirus kucing mereda, apa yang terjadi pada virusnya dan apa yang bisa memicu kekambuhan?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 2,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-003",
+    "input": "Sejauh mana vaksin FVRCP melindungi kucing dari calicivirus? Bedakan efeknya pada risiko infeksi dan beratnya gejala.",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 3,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-004",
+    "input": "Dalam pencegahan leukemia kucing, kapan tes FeLV dilakukan terkait adopsi dan vaksinasi, dan bagaimana mengatur kucing dengan hasil tes berbeda?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 4,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-005",
+    "input": "Untuk mencegah penularan FIV di rumah dengan beberapa kucing, paparan apa yang harus dihindari dan kapan kucing perlu dipisahkan?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 5,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-006",
+    "input": "Dalam pengobatan FIP, antivirus apa yang disebut sebagai lini pertama dan kapan remdesivir intravena dipertimbangkan?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 6,
+      "section": "treatment"
+    }
+  },
+  {
+    "id": "rag-faithfulness-007",
+    "input": "Sistem tubuh apa yang diserang rabies pada kucing dan bagaimana peluang sembuh setelah gejala muncul?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 7,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-008",
+    "input": "Apa anjuran tentang jenis makanan dan ketersediaan air minum untuk mengurangi risiko FLUTD pada kucing?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 8,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-009",
+    "input": "Bagaimana perbedaan jadwal skrining penyakit ginjal kronis untuk kucing usia 7 sampai 10 tahun dan yang lebih tua dari 10 tahun?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 9,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-010",
+    "input": "Pada hipertiroidisme kucing, apa syarat penggunaan diet terbatas yodium terkait diagnosis dan resep dokter hewan?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 10,
+      "section": "warnings"
+    }
+  },
+  {
+    "id": "rag-faithfulness-011",
+    "input": "Dalam perawatan diabetes kucing, apa yang perlu dilakukan pemilik sebelum mengubah dosis insulin?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 11,
+      "section": "warnings"
+    }
+  },
+  {
+    "id": "rag-faithfulness-012",
+    "input": "Untuk mengurangi pemicu asma kucing di rumah, apa anjuran terkait pasir kucing, asap, dan produk semprot?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 12,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-013",
+    "input": "Bagaimana status rekomendasi vaksin ringworm dan apa yang perlu dilakukan sebelum kucing baru digabungkan dengan kucing lain?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 13,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-014",
+    "input": "Apa arti peran kucing sebagai inang definitif Toxoplasma gondii dalam siklus hidup parasit penyebab toksoplasmosis?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 14,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-015",
+    "input": "Dalam pengendalian giardiasis, seberapa sering feses dan bak pasir harus dibersihkan dan bagaimana dengan permukaan di sekitarnya?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 15,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-016",
+    "input": "Jenis cacing apa saja yang dikaitkan dengan cacingan pada kucing dan bagian parasit apa yang bisa keluar bersama feses?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 16,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-017",
+    "input": "Pada dermatitis alergi kutu kucing, bahan apa dalam produk antikutu anjing yang menjadi alasan peringatan keselamatan?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 17,
+      "section": "warnings"
+    }
+  },
+  {
+    "id": "rag-faithfulness-018",
+    "input": "Jika satu hewan terkena tungau telinga, hewan mana saja di rumah yang perlu ditangani dan bagaimana pengaturan waktunya?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 18,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-019",
+    "input": "Untuk mencegah jerawat dagu kucing, bahan mangkuk apa yang bisa menggantikan plastik dan seberapa sering mangkuk perlu dicuci?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 19,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-020",
+    "input": "Apa peringatan tentang menyikat gigi kucing saat gingivitis sudah berat dan apa alasannya?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 20,
+      "section": "warnings"
+    }
+  },
+  {
+    "id": "rag-faithfulness-021",
+    "input": "Dalam perawatan lipidosis hepatik, apa yang diperbaiki sebelum pemberian nutrisi dan bagaimana pemberian nutrisi itu dimulai?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 21,
+      "section": "treatment"
+    }
+  },
+  {
+    "id": "rag-faithfulness-022",
+    "input": "Apa saja komponen perawatan suportif pankreatitis kucing dan apa anjuran mengenai waktu pemberian nutrisi?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 22,
+      "section": "treatment"
+    }
+  },
+  {
+    "id": "rag-faithfulness-023",
+    "input": "Pemeriksaan apa yang digunakan untuk skrining kardiomiopati hipertrofik pada kucing dan kelompok kucing mana yang diprioritaskan?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 23,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-024",
+    "input": "Apa status vaksin Chlamydia felis pada kucing dan apa batas perlindungannya terhadap infeksi?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 24,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-025",
+    "input": "Untuk populasi kucing seperti apa vaksin Bordetella dipertimbangkan, dan melalui jalur apa vaksin itu diberikan?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 25,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-026",
+    "input": "Apakah ada vaksin untuk hemoplasmosis felin dan seberapa jauh pengendalian kutu serta caplak bisa diandalkan?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 26,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-027",
+    "input": "Protozoa apa yang menyebabkan koksidiosis pada kucing, apa nama lamanya, dan dua spesies apa yang disebut sebagai penyebab utama?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 27,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-028",
+    "input": "Apa keterbatasan pemutih biasa dan pembersih tangan berbasis alkohol dalam pengendalian Cryptosporidium pada kucing?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 28,
+      "section": "warnings"
+    }
+  },
+  {
+    "id": "rag-faithfulness-029",
+    "input": "Dalam pengobatan tritrichomoniasis felin, apa batasan penggunaan ronidazole terkait usia, kehamilan, dan menyusui?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 29,
+      "section": "warnings"
+    }
+  },
+  {
+    "id": "rag-faithfulness-030",
+    "input": "Apa prinsip penentuan frekuensi vaksinasi dan lokasi suntikan untuk mengurangi dampak risiko sarkoma tempat suntikan pada kucing?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 30,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-031",
+    "input": "Limfoma pada kucing berasal dari jenis sel apa dan bagaimana cakupan organ yang bisa terkena?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 31,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-032",
+    "input": "Untuk kucing yang pernah mengalami penyumbatan saluran kemih, apa peran hidrasi dan diet dalam mengurangi risiko kambuh? Apakah pencegahan bisa dijamin?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 32,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-033",
+    "input": "Apa perbedaan penanganan batu struvit steril dan batu kalsium oksalat pada kucing terkait kemampuan diet resep melarutkannya?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 33,
+      "section": "treatment"
+    }
+  },
+  {
+    "id": "rag-faithfulness-034",
+    "input": "Apa batasan penggunaan enema di rumah bagi kucing dengan megakolon dan jenis enema apa yang secara khusus diperingatkan?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 34,
+      "section": "warnings"
+    }
+  },
+  {
+    "id": "rag-faithfulness-035",
+    "input": "Jenis makanan apa yang digunakan dalam uji diet untuk penyakit radang usus pada kucing, dan apakah boleh dicampur dengan makanan lain selama uji?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 35,
+      "section": "treatment"
+    }
+  },
+  {
+    "id": "rag-faithfulness-036",
+    "input": "Hormon apa yang diproduksi berlebihan pada sindrom Cushing kucing dan kelenjar apa yang menghasilkannya?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 36,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-037",
+    "input": "Pada hipotiroidisme kucing, hormon tiroid mana yang menurun dan bagaimana pengaruhnya terhadap laju metabolisme?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 37,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-038",
+    "input": "Selain menelan langsung, lewat jalur apa saja kucing bisa terpapar zat penyebab keracunan? Jelaskan juga peran kebiasaan menjilati bulu.",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 38,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-039",
+    "input": "Apa peringatan tentang kortikosteroid topikal pada ulkus kornea kucing dan risiko apa yang berkaitan dengan FHV-1?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 39,
+      "section": "warnings"
+    }
+  },
+  {
+    "id": "rag-faithfulness-040",
+    "input": "Saat kucing kejang, tindakan apa yang harus dihindari terkait menahan tubuh dan memasukkan sesuatu ke mulutnya?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 40,
+      "section": "warnings"
+    }
+  },
+  {
+    "id": "rag-faithfulness-041",
+    "input": "Untuk kucing dengan osteoarthritis, perubahan lingkungan apa yang bisa mempermudah akses ke tempat tinggi, bak pasir, dan tempat tidur?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 41,
+      "section": "treatment"
+    }
+  },
+  {
+    "id": "rag-faithfulness-042",
+    "input": "Dalam penanganan disfungsi kognitif kucing, kondisi penyerta apa yang ditangani terlebih dahulu dan bagaimana rutinitas harian diatur?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 42,
+      "section": "treatment"
+    }
+  },
+  {
+    "id": "rag-faithfulness-043",
+    "input": "Pada usia berapa skrining hipertensi sistemik pada kucing umumnya mulai dipertimbangkan, dan penyakit penyerta apa yang menjadi alasan skrining?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 43,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-044",
+    "input": "Parasit apa yang menyebabkan penyakit cacing jantung pada kucing, bagaimana penularannya, dan organ mana yang terutama terdampak?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 44,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-045",
+    "input": "Mengapa tanda gangguan pernapasan bisa memburuk setelah pengobatan cacing paru pada kucing dan kelompok mana yang paling rentan?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 45,
+      "section": "warnings"
+    }
+  },
+  {
+    "id": "rag-faithfulness-046",
+    "input": "Apa peran pengendalian kutu dalam mencegah bartonellosis dan hewan mana saja di rumah yang perlu ditangani?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 46,
+      "section": "prevention"
+    }
+  },
+  {
+    "id": "rag-faithfulness-047",
+    "input": "Bagaimana jamur penyebab kriptokokosis masuk ke tubuh kucing dan dari sumber lingkungan apa paparan dapat terjadi?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 47,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-048",
+    "input": "Apa saja bentuk perawatan suportif yang berlaku untuk semua jenis kolangitis pada kucing?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 48,
+      "section": "treatment"
+    }
+  },
+  {
+    "id": "rag-faithfulness-049",
+    "input": "Hormon apa yang berlebihan pada akromegali kucing dan dari bagian kelenjar mana tumor penyebabnya biasanya berasal?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 49,
+      "section": "description"
+    }
+  },
+  {
+    "id": "rag-faithfulness-050",
+    "input": "Pada otitis eksterna kucing, apa yang perlu dipastikan sebelum memakai obat tetes atau pembersih telinga dan siapa yang memeriksanya?",
+    "metadata": {
+      "group": "rag",
+      "diseaseId": 50,
+      "section": "warnings"
+    }
+  }
+]

@@ -1,30 +1,23 @@
 import { fileURLToPath } from "node:url";
-import { loadEvalCases, runEvalCli } from "@anvia/core/evals";
+import { runEvalCli } from "@anvia/core/evals";
 import { evalPrisma } from "@anvia/db/eval";
 import { lens } from "../lib/lens";
 import { evalMemory } from "./agents";
+import { loadGroupCases, selectEvalGroups } from "./datasets";
 import { judgeModel } from "./judge";
 import { createMetrics } from "./metrics";
 import { evaluateGeneralAgent } from "./target";
-import type { EvalGroup, EvalOutput } from "./types";
+import type { EvalOutput } from "./types";
 
 try {
   const metrics = createMetrics(judgeModel);
-  const groups: EvalGroup[] = ["general", "rag", "boundary", "memory"];
   const [requested = "general", ...argv] = process.argv.slice(2);
-  const selected = groups.filter((group) => requested === "all" || requested === group);
-  if (!selected.length) throw new Error("Choose general, rag, boundary, memory or all");
+  const selected = selectEvalGroups(requested);
 
   await evalMemory.validate();
 
   for (const group of selected) {
-    const file = new URL(
-      group === "rag" ? "./datasets/rag.json" : "./datasets/general.json",
-      import.meta.url,
-    );
-    const dataset = await loadEvalCases<string>(fileURLToPath(file));
-    const cases = dataset.filter((item) => item.metadata?.group === group);
-    if (!cases.length) throw new Error("No cases for " + group);
+    const cases = await loadGroupCases(group);
 
     await runEvalCli<string, EvalOutput>({
       name: `anabulcare-${group}`,
