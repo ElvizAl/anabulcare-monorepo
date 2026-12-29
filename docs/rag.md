@@ -1,6 +1,6 @@
 # Agentic Hybrid RAG untuk AnabulCare
 
-**Status — rancangan implementasi.** Dataset berisi 50 entri penyakit dan kondisi kucing. Qdrant sudah tercantum di [Compose](../compose.yaml). Pipeline ingest, pencarian hybrid, dua tool agent, dan pelaporan Lens belum dipasang di repo ini.
+**Status - implementasi aktif.** Dataset berisi 50 entri penyakit dan kondisi kucing. Pipeline ingest, pencarian hybrid, dua tool agent, dan pelaporan Lens tersedia di repo ini.
 
 Tujuan sistem adalah membantu screening awal dari keluhan pengguna. Daftar kandidat dipakai untuk membandingkan bukti dan menyusun pertanyaan lanjutan. Urutan pencarian tidak menyatakan probabilitas penyakit atau diagnosis.
 
@@ -60,6 +60,7 @@ packages/agents/
       config.ts
       document.ts
       retrieval.ts
+      vector-store.ts
     tools/
       search-diseases.ts
       get-diseases.ts
@@ -73,8 +74,8 @@ packages/agents/
 | Koneksi ke provider | `src/lib/embedding.ts` dan `src/lib/qdrant.ts` | Buat dan ekspor masing-masing instance sekali per proses |
 | Validasi atau isi teks pencarian | `src/RAG/document.ts` | Ekspor `diseaseDatasetSchema`, tipe `Disease`, dan `buildDocumentText` |
 | Proses membangun ulang koleksi | `scripts/ingest.ts` | Baca JSON, validasi, embed, tulis point, lalu verifikasi koleksi |
-| Cara mencari dan mengambil detail | `src/RAG/retrieval.ts` | Ekspor `searchDiseaseCandidates(query)` dan `getDiseasesByIds(diseaseIds)` |
-| Input dan deskripsi tool untuk agent | `src/tools/search-diseases.ts` dan `src/tools/get-diseases.ts` | Gunakan `createTool()` dengan schema Zod. Handler cukup memanggil fungsi retrieval |
+| Cara mencari dan mengambil detail | `src/RAG/retrieval.ts` | Adapter menerima vektor dari `createVectorSearchTool()` dan mengekspor `getDiseasesByIds(diseaseIds)` |
+| Input dan deskripsi tool untuk agent | `src/tools/search-diseases.ts` dan `src/tools/get-diseases.ts` | Gunakan `createVectorSearchTool()` untuk pencarian dan `createTool()` untuk detail |
 | Ekspor yang dipakai aplikasi lain | `src/index.ts` | Ekspor tool yang dibutuhkan. Hindari menjalankan ingest saat modul diimpor |
 
 ### Contoh import model dan client
@@ -145,32 +146,31 @@ const { documents } = await embedDocuments({
 
 Saat menyusun point native, gunakan `disease.id` numerik dari dokumen asli. ID string pada contoh di atas adalah ID dokumen Anvia.
 
-**`src/RAG/retrieval.ts`** memakai `embedText()` untuk satu keluhan. Contoh ini menunjukkan bagian awal fungsi pencarian. Lanjutkan dengan [request hybrid](#kontrak-dua-tool) di bawah.
+**`src/RAG/retrieval.ts`** menerima vektor dense dari `createVectorSearchTool()` dan menyusun request hybrid ke Qdrant. BM25 tetap dihitung server Qdrant dari pesan asli yang diambil melalui konteks agent.
 
 ```ts
-import { embedText } from "@anvia/core/embeddings";
-import { embeddingModel } from "../lib/embedding";
 import { qdrant } from "../lib/qdrant";
 import { ragConfig } from "./config";
 
-// Di dalam searchDiseaseCandidates(query)
-const { embedding } = await embedText({ model: embeddingModel, text: query });
-const denseVector = embedding.vector;
+// Di dalam store.search(request)
+const denseVector = request.vector;
 const client = await qdrant.nativeClient();
 ```
 
-**`src/tools/search-diseases.ts`** hanya menghubungkan agent dengan fungsi pencarian.
+**`src/tools/search-diseases.ts`** memakai tool vector native Anvia. Adapter store tetap memegang logika hybrid Qdrant.
 
 ```ts
-import { createTool } from "@anvia/core";
-import { z } from "zod";
-import { searchDiseaseCandidates } from "../RAG/retrieval";
+import { createVectorSearchTool } from "@anvia/core/vector-store";
+import { embeddingModel } from "../lib/embedding";
+import { ragConfig } from "../RAG/config";
+import { diseaseVectorStore } from "../RAG/vector-store";
 
-export const searchDiseases = createTool({
+export const searchDiseases = createVectorSearchTool({
   name: "search_diseases",
   description: "Cari kandidat penyakit dengan keluhan asli pengguna.",
-  inputSchema: z.object({ query: z.string().trim().min(1) }),
-  handler: ({ query }) => searchDiseaseCandidates(query),
+  store: diseaseVectorStore,
+  model: embeddingModel,
+  topK: ragConfig.retrieval.topK,
 });
 ```
 
@@ -184,7 +184,7 @@ Ikuti pola yang sama untuk `getDiseases`. Handler meneruskan `diseaseIds` ke `ge
 - Gunakan fungsi SDK secara langsung. Tambahkan fungsi lokal hanya bila ada logika aplikasi, seperti memilih enam field ringkasan. Hindari class, factory, atau wrapper yang sekadar meneruskan argumen.
 - Simpan detail request Qdrant di ingestion dan retrieval. Agent cukup mengetahui kontrak kedua tool.
 
-**Batas SDK.** Gunakan `createTool()` dari Anvia. Untuk operasi Qdrant, gunakan `QdrantVectorClient.nativeClient()`. Pada `@anvia/qdrant@1.3.0` yang diperiksa di repo referensi, `searchHybrid()` memvalidasi `indices` dan `values`. Sementara itu, BM25 sisi server menerima objek `{ text, model: "qdrant/bm25" }`. Mengatur `mode: "hybrid"` saja tidak mengubah format input tersebut.
+**Batas SDK.** Gunakan `createVectorSearchTool()` dari Anvia untuk tool pencarian. Untuk operasi Qdrant hybrid, gunakan `QdrantVectorClient.nativeClient()` di adapter store. Pada `@anvia/qdrant@1.3.0` yang diperiksa di repo referensi, `searchHybrid()` memvalidasi `indices` dan `values`. Sementara itu, BM25 sisi server menerima objek `{ text, model: "qdrant/bm25" }`. Mengatur `mode: "hybrid"` saja tidak mengubah format input tersebut.
 
 Dengan pilihan ini, aplikasi menyusun request native. Qdrant menghitung BM25 dan RRF. Tidak perlu encoder, algoritma fusion, atau loop agent buatan sendiri. Uji lokal sebelumnya memeriksa bentuk request melalui simulasi HTTP. Dukungan server aktual masih perlu diuji saat implementasi.
 

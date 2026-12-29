@@ -1,12 +1,12 @@
-import { createTool } from "@anvia/core";
-import { z } from "zod";
+import { createVectorSearchTool } from "@anvia/core/vector-store";
 
 import { getAgentContext } from "../lib/context";
-import { searchDiseaseCandidates } from "../RAG/retrieval";
+import { embeddingModel } from "../lib/embedding";
+import { ragConfig } from "../RAG/config";
+import { diseaseVectorStore } from "../RAG/vector-store";
 
-export const searchDiseases = createTool({
+const vectorSearch = createVectorSearchTool({
   name: "search_diseases",
-
   description: `
     Search the feline disease knowledge base
     using the original user complaint.
@@ -15,35 +15,35 @@ export const searchDiseases = createTool({
 
     Use get_diseases to retrieve complete documents.
   `,
-
-  inputSchema: z.object({
-    query: z.string().min(1).max(4000).describe(
-      "The user's original message without rewriting.",
-    ),
-  }),
-
-  handler: async ({ query }) => {
-    const context = getAgentContext();
-
-    context.signal.throwIfAborted();
-
-    if (query !== context.prompt) {
-      return {
-        error: "Use the original user message.",
-      };
-    }
-
-    context.onActivity?.(
-      "Mencari informasi penyakit",
-    );
-
-    const diseases =
-      await searchDiseaseCandidates(query);
-
-    for (const disease of diseases) {
-      context.diseaseIds.add(disease.id);
-    }
-
-    return diseases;
-  },
+  store: diseaseVectorStore,
+  model: embeddingModel,
+  topK: ragConfig.retrieval.topK,
 });
+
+export const searchDiseases: typeof vectorSearch = {
+  ...vectorSearch,
+
+  async call(input, options) {
+    const context = getAgentContext();
+    const abortSignal = options?.abortSignal
+      ? AbortSignal.any([context.signal, options.abortSignal])
+      : context.signal;
+
+    abortSignal.throwIfAborted();
+
+    if (input.query !== context.prompt || input.query.length > 4000) {
+      throw new Error("Use the original user message, up to 4000 characters.");
+    }
+
+    context.onActivity?.("Mencari informasi penyakit");
+
+    const results = await vectorSearch.call(input, { ...options, abortSignal });
+    abortSignal.throwIfAborted();
+
+    for (const { document } of results) {
+      context.diseaseIds.add(document.id);
+    }
+
+    return results;
+  },
+};
